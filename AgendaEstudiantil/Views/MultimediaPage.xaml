@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:xct="http://xamarin.com/schemas/2020/toolkit"
+             x:Class="AgendaEstudiantil.Views.MultimediaPage"
+             Title="Recursos de clase">
+
+    <ContentPage.Resources>
+        <Style x:Key="Tiempo" TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextColor" Value="{StaticResource ColorTextoSuave}" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <StackLayout Padding="16" Spacing="12">
+
+            <Label Text="Material de apoyo para usar la agenda y organizar tus tareas."
+                   Style="{StaticResource Subtitulo}" />
+
+            <!-- ===== Video ===== -->
+            <Frame Style="{StaticResource Tarjeta}" Padding="0" IsClippedToBounds="True">
+                <StackLayout Spacing="0">
+                    <!-- El Source se asigna al pulsar reproducir; mientras tanto se ve la portada -->
+                    <Grid HeightRequest="185" BackgroundColor="Black">
+                        <xct:MediaElement x:Name="Video"
+                                          AutoPlay="True" ShowsPlaybackControls="False"
+                                          Aspect="AspectFit" KeepScreenOn="True"
+                                          MediaOpened="OnVideoAbierto" MediaEnded="OnVideoTerminado"
+                                          MediaFailed="OnMediaFallo" />
+                        <Grid x:Name="PortadaVideo">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnVideoReproducirPausar" />
+                            </Grid.GestureRecognizers>
+                            <Image Source="portada_tutorial.jpg" Aspect="AspectFill" />
+                            <Frame BackgroundColor="#CC1E3A5F" CornerRadius="32" HeightRequest="64" WidthRequest="64"
+                                   Padding="0" HasShadow="False" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label Text="▶" FontSize="28" TextColor="White" Margin="4,0,0,0"
+                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Frame>
+                        </Grid>
+                    </Grid>
+
+                    <StackLayout Padding="14,12" Spacing="4">
+                        <Label Text="VIDEO" FontSize="11" FontAttributes="Bold"
+                               TextColor="{StaticResource ColorSecundario}" />
+                        <Label Text="Tutorial de la Agenda Estudiantil" FontSize="16" FontAttributes="Bold"
+                               TextColor="{StaticResource ColorTexto}" />
+                        <Label x:Name="LabelEstadoVideo" Text="Cargando…" Style="{StaticResource Tiempo}" />
+
+                        <Slider x:Name="SliderVideo" Minimum="0" Maximum="1"
+                                MinimumTrackColor="{StaticResource ColorSecundario}" MaximumTrackColor="#D5DDE8"
+                                ThumbColor="{StaticResource ColorPrimario}"
+                                DragStarted="OnArrastreIniciado" DragCompleted="OnVideoBuscado" />
+                        <Grid ColumnDefinitions="*,*">
+                            <Label x:Name="LabelPosVideo" Text="0:00" Style="{StaticResource Tiempo}" />
+                            <Label x:Name="LabelDurVideo" Grid.Column="1" Text="--:--" Style="{StaticResource Tiempo}"
+                                   HorizontalTextAlignment="End" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,4,0,0">
+                            <Button x:Name="BotonVideo" Text="▶  Reproducir" Style="{StaticResource BotonPrincipal}"
+                                    HeightRequest="44" Clicked="OnVideoReproducirPausar" />
+                            <Button Grid.Column="1" Text="■  Detener" Style="{StaticResource BotonSecundario}"
+                                    HeightRequest="44" Clicked="OnVideoDetener" />
+                        </Grid>
+                    </StackLayout>
+                </StackLayout>
+            </Frame>
+
+            <!-- ===== Audio ===== -->
+            <Frame Style="{StaticResource Tarjeta}">
+                <StackLayout Spacing="4">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                        <!-- Reproductor sin imagen: solo se usa el sonido; queda detrás del círculo.
+                             El Source se asigna al pulsar «Escuchar». -->
+                        <xct:MediaElement x:Name="Audio"
+                                          AutoPlay="True" ShowsPlaybackControls="False"
+                                          HeightRequest="1" WidthRequest="1"
+                                          HorizontalOptions="Center" VerticalOptions="Center"
+                                          MediaOpened="OnAudioAbierto" MediaEnded="OnAudioTerminado"
+                                          MediaFailed="OnMediaFallo" />
+                        <Frame x:Name="CirculoAudio" BackgroundColor="{StaticResource ColorAcento}"
+                               CornerRadius="28" HeightRequest="56" WidthRequest="56" Padding="0"
+                               HasShadow="False" VerticalOptions="Center">
+                            <Label Text="♪" FontSize="28" TextColor="{StaticResource ColorPrimario}"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Frame>
+                        <StackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                            <Label Text="AUDIO" FontSize="11" FontAttributes="Bold"
+                                   TextColor="{StaticResource ColorSecundario}" />
+                            <Label Text="Consejos para organizar tus tareas" FontSize="16" FontAttributes="Bold"
+                                   TextColor="{StaticResource ColorTexto}" />
+                            <Label x:Name="LabelEstadoAudio" Text="Cargando…" Style="{StaticResource Tiempo}" />
+                        </StackLayout>
+                    </Grid>
+
+                    <Slider x:Name="SliderAudio" Minimum="0" Maximum="1"
+                            MinimumTrackColor="{StaticResource ColorAcento}" MaximumTrackColor="#D5DDE8"
+                            ThumbColor="{StaticResource ColorPrimario}"
+                            DragStarted="OnArrastreIniciado" DragCompleted="OnAudioBuscado" />
+                    <Grid ColumnDefinitions="*,*">
+                        <Label x:Name="LabelPosAudio" Text="0:00" Style="{StaticResource Tiempo}" />
+                        <Label x:Name="LabelDurAudio" Grid.Column="1" Text="--:--" Style="{StaticResource Tiempo}"
+                               HorizontalTextAlignment="End" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,4,0,0">
+                        <Button x:Name="BotonAudio" Text="▶  Escuchar" Style="{StaticResource BotonPrincipal}"
+                                HeightRequest="44" Clicked="OnAudioReproducirPausar" />
+                        <Button Grid.Column="1" Text="■  Detener" Style="{StaticResource BotonSecundario}"
+                                HeightRequest="44" Clicked="OnAudioDetener" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,6,0,0">
+                        <Label Text="Volumen" Style="{StaticResource Tiempo}" VerticalOptions="Center" />
+                        <Slider x:Name="SliderVolumen" Grid.Column="1" Minimum="0" Maximum="1" Value="1"
+                                MinimumTrackColor="{StaticResource ColorSecundario}" MaximumTrackColor="#D5DDE8"
+                                ValueChanged="OnVolumenCambiado" />
+                    </Grid>
+                </StackLayout>
+            </Frame>
+
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Proyecto Xamarin: reproducción de video y audio</title>
+<style>
+  @page { size: letter; margin: 16mm 18mm 24mm 18mm; }
+  :root { --navy: #1E3A5F; --azul: #2E6DA4; --acento: #F5A623; --suave: #6B7785; --borde: #D5DDE8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #222; font-size: 10.5pt; line-height: 1.5; background: #fff; }
+  h1 { color: var(--navy); font-size: 22pt; margin: 0 0 6px; text-align: center; }
+  h2 { color: var(--navy); font-size: 14pt; margin: 18px 0 8px; break-after: avoid; }
+  h3 { color: var(--navy); font-size: 12pt; margin: 14px 0 6px; break-after: avoid; }
+  p { margin: 0 0 8px; text-align: justify; }
+  ul, ol { margin: 0 0 8px; padding-left: 20px; }
+  li { margin-bottom: 2px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #EEF2F7; padding: 0 3px; border-radius: 3px; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 7.8pt; line-height: 1.32; background: #F6F8FB;
+        border: 1px solid var(--borde); border-left: 4px solid var(--navy); border-radius: 4px; padding: 8px 10px;
+        margin: 6px 0 10px; white-space: pre-wrap; orphans: 5; widows: 5; }
+  .salto { break-before: page; }
+
+  .portada { text-align: center; padding-top: 70px; }
+  .portada .sub { font-size: 12pt; margin-bottom: 26px; }
+  .portada .datos { font-size: 11pt; line-height: 1.7; }
+  .portada .icono { width: 96px; height: 96px; border-radius: 22px; background: var(--navy); margin: 0 auto 26px;
+                    color: #fff; font-weight: bold; font-size: 40px; display: flex; align-items: center; justify-content: center;
+                    position: relative; }
+  .portada .icono::after { content: ""; position: absolute; left: 20px; right: 20px; bottom: 18px; height: 6px; border-radius: 3px; background: var(--acento); }
+  .portada .icono span { margin-top: -10px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 6px 0 10px; break-inside: avoid; }
+  th { background: var(--navy); color: #fff; padding: 4px 7px; text-align: left; }
+  td { border: 1px solid var(--borde); padding: 3px 7px; vertical-align: top; }
+  tr:nth-child(even) td { background: #F6F8FB; }
+
+  .figs { display: flex; justify-content: center; gap: 22px; margin: 8px 0 10px; break-inside: avoid; }
+  figure { margin: 0; text-align: center; width: 160px; }
+  figure img { width: 150px; border: 1px solid var(--borde); border-radius: 12px; }
+  figure.ancha { width: 100%; }
+  figure.ancha img { width: 74%; border-radius: 6px; }
+  figcaption { font-size: 8pt; color: var(--suave); margin-top: 4px; line-height: 1.3; }
+  figcaption b { color: var(--navy); }
+  .nota { font-size: 9pt; background: #FFF7E6; border-left: 4px solid var(--acento); padding: 6px 10px; margin: 8px 0; }
+</style>
+</head>
+<body>
+
+<!-- ============ PORTADA ============ -->
+<section class="portada">
+  <div class="icono"><span>AE</span></div>
+  <h1>Proyecto Xamarin: reproducción de video y audio</h1>
+  <div class="sub">«Agenda Estudiantil» con la vista Recursos de clase (MediaElement)</div>
+  <div class="datos">
+    <b>Estudiante:</b> Stward Ivanovich García Gómez<br>
+    <b>ID:</b> A00167645<br>
+    <b>Asignatura:</b> Programación IV<br>
+    <b>Universidad del Caribe (UNICARIBE)</b> – Ingeniería de Software<br>
+    Diciembre de 2026
+  </div>
+</section>
+
+<!-- ============ 1. RECURSOS ============ -->
+<section class="salto">
+  <h2>1. Recursos multimedia de la aplicación</h2>
+  <p>Agregué a la Agenda Estudiantil una vista llamada <b>Recursos de clase</b> que reproduce dos archivos: un <b>video</b> tutorial
+  que explica cómo usar la aplicación y un <b>audio</b> con consejos para organizar las tareas. Preferí crear los dos archivos yo
+  mismo en lugar de usar material de internet, para que el contenido tuviera relación con la app y no hubiera problemas de
+  derechos de autor. Ambos van incluidos dentro del APK, así que se reproducen sin conexión.</p>
+
+  <table>
+    <tr><th style="width:24%">Archivo</th><th style="width:10%">Tipo</th><th style="width:10%">Duración</th><th style="width:10%">Tamaño</th><th>Formato</th></tr>
+    <tr><td><code>tutorial_agenda.mp4</code></td><td>Video</td><td>58,6 s</td><td>2,7 MB</td><td>H.264 (perfil Baseline) 1280×720 a 30 fps + audio AAC</td></tr>
+    <tr><td><code>consejos_estudio.mp3</code></td><td>Audio</td><td>46,5 s</td><td>546 KB</td><td>MP3 a 96 kbps, mono</td></tr>
+    <tr><td><code>portada_tutorial.jpg</code></td><td>Imagen</td><td>–</td><td>10 KB</td><td>Fotograma del video que se muestra antes de reproducirlo</td></tr>
+  </table>
+
+  <h3>1.1 Cómo creé el video y el audio</h3>
+  <p>El video tiene siete escenas: una portada, cinco pasos con capturas reales de la app tomadas en mi teléfono Honor y un
+  cierre. Cada escena es una imagen de 1280×720 que generé con Python (biblioteca Pillow), y la narración en español la produje con
+  la síntesis de voz de Windows (<code>System.Speech</code>, voz <i>Helena</i>). Después uní las imágenes y la narración con
+  <b>ffmpeg</b>, con transiciones de fundido. Usé el perfil <b>H.264 Baseline</b> porque es el que Android reproduce en cualquier
+  teléfono. El audio de consejos se hizo igual: narración sintetizada, un sonido corto al inicio y al final, y conversión a MP3.
+  Todo el proceso está en el script <code>multimedia/crear_multimedia.py</code>.</p>
+  <div class="figs"><figure class="ancha"><img src="capturas_media/cuadros_video.png">
+    <figcaption><b>Figura 1.</b> Cuatro cuadros del video tutorial (segundos 2, 14, 31 y 55).</figcaption></figure></div>
+{{CODE:escenas}}
+</section>
+
+<!-- ============ 2. PROYECTO ============ -->
+<section>
+  <h2>2. Incorporación al proyecto Xamarin</h2>
+  <p>Xamarin.Forms 5 no trae un control para reproducir video o audio, así que instalé el paquete <b>Xamarin.CommunityToolkit</b>
+  2.0.6 en los dos proyectos. Este paquete incluye el control <code>MediaElement</code>, que en Android usa el
+  <code>VideoView</code> y el <code>MediaPlayer</code> nativos.</p>
+{{CODE:paquete}}
+  <p>Los archivos multimedia se guardan en la carpeta <code>Resources/raw</code> del proyecto Android, que es donde Android empaqueta
+  los archivos que deben quedar tal cual dentro del APK. Desde el código se abren con la dirección <code>ms-appx:///</code>, que el
+  <code>MediaElement</code> convierte en un recurso de esa carpeta. La portada va en <code>Resources/drawable</code> como cualquier
+  imagen.</p>
+{{CODE:recursos}}
+</section>
+
+<!-- ============ 3. VISTA ============ -->
+<section>
+  <h2>3. Vista «Recursos de clase»</h2>
+  <p>La vista se abre con el botón <b>Recursos</b> de la barra superior de la pantalla principal. Tiene una tarjeta para el video y
+  otra para el audio. Cada una tiene su <code>MediaElement</code>, una barra de progreso que también sirve para adelantar o
+  retroceder, el tiempo actual y la duración, y botones para <b>reproducir/pausar</b> y <b>detener</b>. El audio tiene además un
+  control de <b>volumen</b>. Oculté los controles nativos (<code>ShowsPlaybackControls="False"</code>) para que los dos
+  reproductores tuvieran el mismo diseño que el resto de la app.</p>
+{{CODE:xaml_video}}
+{{CODE:xaml_audio}}
+
+  <div class="nota"><b>Problema encontrado al probar en el teléfono.</b> Con el archivo asignado desde el XAML, el video y el audio
+  empezaban a sonar solos al abrir la vista, aunque <code>AutoPlay</code> estaba en <code>False</code>, y pausarlos en ese momento no
+  funcionaba. Lo resolví con una <b>carga diferida</b>: el <code>Source</code> se asigna la primera vez que el usuario pulsa
+  reproducir. Así el archivo solo se abre cuando el usuario lo pide y, con <code>AutoPlay="True"</code>, empieza en cuanto termina de
+  cargar. Mientras tanto se muestra la portada del video con un botón ▶.</div>
+
+  <p>El método <code>Alternar</code> controla los dos reproductores. Si el medio está sonando, lo pausa; si no, lo carga o lo reanuda.
+  Además pausa el otro reproductor para que el video y el audio nunca suenen a la vez.</p>
+{{CODE:cs_alternar}}
+  <p>Un temporizador de <code>Device.StartTimer</code> actualiza cada medio segundo la barra, el tiempo y el estado mientras la vista
+  está abierta. Al soltar la barra se cambia la propiedad <code>Position</code> para saltar a ese punto, y al salir de la vista se
+  pausan los dos reproductores.</p>
+{{CODE:cs_progreso}}
+</section>
+
+<!-- ============ 4. PRUEBAS ============ -->
+<section class="salto">
+  <h2>4. Prueba en el teléfono</h2>
+  <p>Instalé la aplicación en mi teléfono Honor (Android 16) y probé la vista completa. Al entrar, los dos recursos aparecen
+  «Listos para reproducir» y el video muestra su portada. Al pulsar <b>Reproducir</b>, el video empezó con su narración y la barra
+  avanzó. Al pulsar <b>Escuchar</b>, el audio comenzó y el video se pausó solo en el segundo 30.</p>
+  <div class="figs">
+    <figure><img src="capturas_media/inicio.png"><figcaption><b>Figura 2.</b> Botón «Recursos» en la pantalla principal.</figcaption></figure>
+    <figure><img src="capturas_media/recursos.png"><figcaption><b>Figura 3.</b> Vista al abrirla: portada del video y audio listos.</figcaption></figure>
+  </div>
+  <div class="figs">
+    <figure><img src="capturas_media/video.png"><figcaption><b>Figura 4.</b> Video reproduciéndose (escena «Paso 1», 0:17).</figcaption></figure>
+    <figure><img src="capturas_media/audio.png"><figcaption><b>Figura 5.</b> Audio sonando (0:07) y video en pausa en 0:30.</figcaption></figure>
+  </div>
+
+  <p>Como una captura de pantalla no tiene sonido, también comprobé que Android estuviera reproduciendo audio de verdad. Con el
+  comando <code>adb shell dumpsys audio</code> se listan los reproductores activos de cada aplicación. Esta es la salida que obtuve
+  en cada paso de la prueba, filtrada a mi app:</p>
+{{ESTADO_AUDIO}}
+  <ul>
+    <li>Al reproducir el video aparece un <code>MediaPlayer</code> en estado <code>started</code>, es decir, enviando sonido a la
+        salida del teléfono.</li>
+    <li>Al pulsar «Escuchar», el reproductor del video pasa a <code>paused</code> y se crea un segundo reproductor, el del audio,
+        en <code>started</code>.</li>
+    <li>Al pausar el audio, los dos quedan en <code>paused</code>, y al salir de la vista ya no hay reproductores de la app.</li>
+  </ul>
+  <p>También probé el botón <b>Detener</b>, que regresa el recurso al inicio, mover la barra del video para saltar a otro punto, el
+  control de volumen y que cada recurso se reproduzca completo hasta el final.</p>
+
+  <h2>5. Cómo probar la aplicación</h2>
+  <ol>
+    <li>Abrir <code>AgendaEstudiantil.sln</code> en Visual Studio 2022 y ejecutar <code>AgendaEstudiantil.Android</code> en un
+        teléfono o emulador Android.</li>
+    <li>Iniciar sesión y pulsar <b>Recursos</b> en la barra superior.</li>
+    <li>Tocar la portada o <b>Reproducir</b> para ver el video, y <b>Escuchar</b> para el audio. Para regenerar los archivos
+        multimedia: <code>pip install imageio-ffmpeg pillow</code> y <code>python multimedia/crear_multimedia.py</code>.</li>
+  </ol>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,9 @@
+﻿== Video reproduciéndose (22:06:43)
+AudioPlaybackConfiguration piid:3943 type:android.media.MediaPlayer u/pid:10265/9244 state:started usage=USAGE_MEDIA content=CONTENT_TYPE_MOVIE
+== Audio reproduciéndose, video en pausa (22:06:54)
+AudioPlaybackConfiguration piid:3943 type:android.media.MediaPlayer u/pid:10265/9244 state:paused usage=USAGE_MEDIA content=CONTENT_TYPE_MOVIE
+AudioPlaybackConfiguration piid:3951 type:android.media.MediaPlayer u/pid:10265/9244 state:started usage=USAGE_MEDIA content=CONTENT_TYPE_MOVIE
+== Audio en pausa (22:06:56)
+AudioPlaybackConfiguration piid:3943 type:android.media.MediaPlayer u/pid:10265/9244 state:paused usage=USAGE_MEDIA content=CONTENT_TYPE_MOVIE
+AudioPlaybackConfiguration piid:3951 type:android.media.MediaPlayer u/pid:10265/9244 state:paused usage=USAGE_MEDIA content=CONTENT_TYPE_MOVIE
+== Después de salir de Recursos (22:07:02)

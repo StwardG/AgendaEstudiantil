@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AgendaEstudiantil.Views.ApiPage"
+             Title="API REST">
+
+    <ScrollView>
+        <StackLayout Padding="16" Spacing="12">
+
+            <!-- Datos del servicio -->
+            <Frame Style="{StaticResource Tarjeta}">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+                    <Label Grid.Row="0" Text="Servicio" TextColor="{StaticResource ColorTextoSuave}" FontSize="13" />
+                    <Label Grid.Row="0" Grid.Column="1" Text="AgendaApi (ASP.NET Core)" FontSize="13"
+                           FontAttributes="Bold" TextColor="{StaticResource ColorTexto}" />
+                    <Label Grid.Row="1" Text="URL base" TextColor="{StaticResource ColorTextoSuave}" FontSize="13" />
+                    <Label x:Name="LabelUrl" Grid.Row="1" Grid.Column="1" FontSize="13"
+                           FontAttributes="Bold" TextColor="{StaticResource ColorTexto}" />
+                    <Label Grid.Row="2" Text="Conexión" TextColor="{StaticResource ColorTextoSuave}" FontSize="13" />
+                    <Label x:Name="LabelConexion" Grid.Row="2" Grid.Column="1" FontSize="13" FontAttributes="Bold" />
+                </Grid>
+            </Frame>
+
+            <!-- Endpoints que se pueden consultar desde aquí -->
+            <Label Text="Probar un endpoint" Style="{StaticResource Etiqueta}" FontSize="16" Margin="0" />
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                <Button Grid.Column="0" Text="Estado" Style="{StaticResource BotonSecundario}"
+                        FontSize="12" HeightRequest="42" CommandParameter="api/estado" Clicked="OnEndpointClicked" />
+                <Button Grid.Column="1" Text="Tareas" Style="{StaticResource BotonSecundario}"
+                        FontSize="12" HeightRequest="42" CommandParameter="api/tareas" Clicked="OnEndpointClicked" />
+                <Button Grid.Column="2" Text="Materias" Style="{StaticResource BotonSecundario}"
+                        FontSize="12" HeightRequest="42" CommandParameter="api/materias" Clicked="OnEndpointClicked" />
+            </Grid>
+
+            <!-- Respuesta tal como la devuelve el servidor -->
+            <Frame Style="{StaticResource Tarjeta}" Padding="0" IsClippedToBounds="True">
+                <StackLayout Spacing="0">
+                    <Grid ColumnDefinitions="*,Auto" Padding="12,10" BackgroundColor="{StaticResource ColorPrimario}">
+                        <Label x:Name="LabelPeticion" TextColor="White" FontFamily="monospace" FontSize="12"
+                               VerticalOptions="Center" />
+                        <Frame x:Name="ChipCodigo" Grid.Column="1" Padding="8,2" CornerRadius="8" HasShadow="False"
+                               VerticalOptions="Center">
+                            <Label x:Name="LabelCodigo" TextColor="White" FontSize="12" FontAttributes="Bold" />
+                        </Frame>
+                    </Grid>
+                    <Label x:Name="LabelCuerpo" FontFamily="monospace" FontSize="11" Padding="12,10"
+                           TextColor="{StaticResource ColorTexto}" BackgroundColor="#F6F8FB" />
+                </StackLayout>
+            </Frame>
+
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

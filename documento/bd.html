@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Proyecto Xamarin: conexión a base de datos</title>
+<style>
+  @page { size: letter; margin: 16mm 18mm 24mm 18mm; }
+  :root { --navy: #1E3A5F; --azul: #2E6DA4; --acento: #F5A623; --suave: #6B7785; --borde: #D5DDE8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #222; font-size: 10.5pt; line-height: 1.5; background: #fff; }
+  h1 { color: var(--navy); font-size: 22pt; margin: 0 0 6px; text-align: center; }
+  h2 { color: var(--navy); font-size: 14pt; margin: 18px 0 8px; break-after: avoid; }
+  h3 { color: var(--navy); font-size: 12pt; margin: 14px 0 6px; break-after: avoid; }
+  p { margin: 0 0 8px; text-align: justify; }
+  ul, ol { margin: 0 0 8px; padding-left: 20px; }
+  li { margin-bottom: 2px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #EEF2F7; padding: 0 3px; border-radius: 3px; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 7.8pt; line-height: 1.32; background: #F6F8FB;
+        border: 1px solid var(--borde); border-left: 4px solid var(--navy); border-radius: 4px; padding: 8px 10px;
+        margin: 6px 0 10px; white-space: pre-wrap; orphans: 5; widows: 5; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  .salto { break-before: page; }
+
+  .portada { text-align: center; padding-top: 70px; }
+  .portada .sub { font-size: 12pt; margin-bottom: 26px; }
+  .portada .datos { font-size: 11pt; line-height: 1.7; }
+  .portada .icono { width: 96px; height: 96px; border-radius: 22px; background: var(--navy); margin: 0 auto 26px;
+                    color: #fff; font-weight: bold; font-size: 40px; display: flex; align-items: center; justify-content: center;
+                    position: relative; }
+  .portada .icono::after { content: ""; position: absolute; left: 20px; right: 20px; bottom: 18px; height: 6px; border-radius: 3px; background: var(--acento); }
+  .portada .icono span { margin-top: -10px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 6px 0 10px; break-inside: avoid; }
+  th { background: var(--navy); color: #fff; padding: 4px 7px; text-align: left; }
+  td { border: 1px solid var(--borde); padding: 3px 7px; vertical-align: top; }
+  tr:nth-child(even) td { background: #F6F8FB; }
+  td code { font-size: 8pt; }
+  .bloque-tabla { break-inside: avoid; }
+  .tabla-titulo { font-weight: bold; color: var(--navy); margin: 10px 0 2px; font-size: 10pt; }
+
+  /* Diagrama de arquitectura */
+  .arq { display: flex; align-items: stretch; justify-content: center; gap: 6px; margin: 10px 0 12px; font-size: 8.5pt; }
+  .caja { border: 2px solid var(--navy); border-radius: 8px; padding: 8px 10px; text-align: center; background: #fff; width: 128px; }
+  .caja b { display: block; color: var(--navy); font-size: 9.5pt; margin-bottom: 2px; }
+  .caja.bd { background: var(--navy); color: #fff; }
+  .caja.bd b { color: #fff; }
+  .flecha { align-self: center; color: var(--navy); font-size: 16pt; }
+
+  /* Capturas */
+  .figs { display: flex; justify-content: center; gap: 22px; margin: 8px 0 10px; break-inside: avoid; }
+  figure { margin: 0; text-align: center; width: 160px; }
+  figure img { width: 150px; border: 1px solid var(--borde); border-radius: 12px; }
+  figcaption { font-size: 8pt; color: var(--suave); margin-top: 4px; line-height: 1.3; }
+  figcaption b { color: var(--navy); }
+  .nota { font-size: 9pt; background: #FFF7E6; border-left: 4px solid var(--acento); padding: 6px 10px; margin: 8px 0; }
+</style>
+</head>
+<body>
+
+<!-- ============ PORTADA ============ -->
+<section class="portada">
+  <div class="icono"><span>AE</span></div>
+  <h1>Proyecto Xamarin: conexión a base de datos</h1>
+  <div class="sub">Aplicación «Agenda Estudiantil» con Xamarin.Forms y SQLite</div>
+  <div class="datos">
+    <b>Estudiante:</b> Stward Ivanovich García Gómez<br>
+    <b>ID:</b> A00167645<br>
+    <b>Asignatura:</b> Programación IV<br>
+    <b>Universidad del Caribe (UNICARIBE)</b> – Ingeniería de Software<br>
+    Diciembre de 2026
+  </div>
+
+</section>
+
+<!-- ============ 1. BASE DE DATOS ============ -->
+<section class="salto">
+  <h2>1. Base de datos utilizada</h2>
+  <p>Elegí <b>SQLite</b> porque es el motor que se usa normalmente en aplicaciones móviles hechas con Xamarin. Es una base de
+  datos relacional completa que se guarda en un solo archivo dentro del teléfono, no necesita un servidor ni conexión a internet,
+  y Android ya la trae integrada. Para usarla desde C# instalé la biblioteca <b>sqlite-net-pcl</b>, que permite trabajar con las
+  tablas usando clases de C# (un ORM sencillo): cada clase es una tabla y cada objeto es una fila.</p>
+  <p>La aplicación tiene una sola clase encargada de hablar con la base de datos (<code>BaseDatos.cs</code>). Las vistas nunca
+  escriben SQL directamente: le piden los datos a esa clase a través de <code>App.BaseDatos</code>.</p>
+
+  <div class="arq">
+    <div class="caja"><b>Vistas</b>InicioPage, NuevaTareaPage, PerfilPage, BaseDatosPage</div>
+    <div class="flecha">→</div>
+    <div class="caja"><b>App.BaseDatos</b>Una sola instancia para toda la app</div>
+    <div class="flecha">→</div>
+    <div class="caja"><b>BaseDatos.cs</b>SQLiteAsyncConnection (sqlite-net-pcl)</div>
+    <div class="flecha">→</div>
+    <div class="caja bd"><b>agenda.db3</b>Tablas Tarea y Materia</div>
+  </div>
+
+  <h2>2. Instalación del paquete</h2>
+  <ol>
+    <li>En Visual Studio, clic derecho sobre la solución → <b>Administrar paquetes NuGet para la solución</b>.</li>
+    <li>En la pestaña <i>Examinar</i>, buscar <code>sqlite-net-pcl</code> (autor: SQLite-net / Frank A. Krueger).</li>
+    <li>Marcar los dos proyectos, <b>AgendaEstudiantil</b> y <b>AgendaEstudiantil.Android</b>, e instalar la versión
+        <b>1.8.116</b>. El paquete trae como dependencia <i>SQLitePCLRaw</i>, que incluye la biblioteca nativa de SQLite para
+        Android.</li>
+  </ol>
+{{CODE:paquete}}
+
+  <h2>3. Diseño de las tablas</h2>
+  <p>Las tablas se definen con clases en la carpeta <code>Models</code>. Los atributos de sqlite-net indican el nombre de la tabla,
+  la llave primaria y las restricciones de cada columna. Las propiedades marcadas con <code>[Ignore]</code> solo las usa la
+  interfaz (por ejemplo, el color según la prioridad) y no se guardan.</p>
+
+  <div class="bloque-tabla"><div class="tabla-titulo">Tabla Tarea</div>
+  <table>
+    <tr><th style="width:18%">Columna</th><th style="width:16%">Tipo en C#</th><th style="width:16%">Tipo en SQLite</th><th>Restricciones / descripción</th></tr>
+    <tr><td><b>Id</b></td><td>int</td><td>integer</td><td>Llave primaria, autoincremental, no nula</td></tr>
+    <tr><td><b>Titulo</b></td><td>string</td><td>varchar(60)</td><td>No nulo, máximo 60 caracteres</td></tr>
+    <tr><td><b>Materia</b></td><td>string</td><td>varchar(60)</td><td>No nulo; nombre de una fila de la tabla Materia</td></tr>
+    <tr><td><b>Descripcion</b></td><td>string</td><td>varchar</td><td>Opcional</td></tr>
+    <tr><td><b>FechaEntrega</b></td><td>DateTime</td><td>bigint</td><td>Se guarda como <i>ticks</i> de .NET</td></tr>
+    <tr><td><b>Prioridad</b></td><td>string</td><td>varchar(10)</td><td>Alta, Media o Baja</td></tr>
+    <tr><td><b>Completada</b></td><td>bool</td><td>integer</td><td>1 = completada, 0 = pendiente</td></tr>
+  </table></div>
+
+  <div class="bloque-tabla"><div class="tabla-titulo">Tabla Materia</div>
+  <table>
+    <tr><th style="width:18%">Columna</th><th style="width:16%">Tipo en C#</th><th style="width:16%">Tipo en SQLite</th><th>Restricciones / descripción</th></tr>
+    <tr><td><b>Id</b></td><td>int</td><td>integer</td><td>Llave primaria, autoincremental, no nula</td></tr>
+    <tr><td><b>Nombre</b></td><td>string</td><td>varchar(60)</td><td>No nulo y único (índice <code>UNIQUE</code>)</td></tr>
+    <tr><td><b>Profesor</b></td><td>string</td><td>varchar(60)</td><td>Opcional</td></tr>
+  </table></div>
+{{CODE:modelos}}
+</section>
+
+<!-- ============ 4. CLASE DE ACCESO ============ -->
+<section>
+  <h2>4. Clase de acceso a datos (BaseDatos.cs)</h2>
+  <p>La clase <code>BaseDatos</code> abre la conexión con el archivo <code>agenda.db3</code>, que se guarda en la carpeta privada
+  de la aplicación (<code>LocalApplicationData</code>). La primera vez que se usa, crea las tablas con
+  <code>CreateTableAsync</code> y, si están vacías, inserta datos de ejemplo. Todas las operaciones son asíncronas
+  (<code>async/await</code>) para no congelar la interfaz mientras se lee o escribe en el archivo.</p>
+{{CODE:conexion}}
+  <p>Cada método de la clase corresponde a una instrucción SQL. sqlite-net genera el SQL a partir de la clase:</p>
+  <table>
+    <tr><th style="width:30%">Método</th><th style="width:34%">SQL equivalente</th><th>Dónde se usa</th></tr>
+    <tr><td><code>ObtenerTareasAsync()</code></td><td><code>SELECT * FROM Tarea ORDER BY Completada, FechaEntrega</code></td><td>Lista de tareas, vista Base de datos</td></tr>
+    <tr><td><code>GuardarTareaAsync()</code> (Id = 0)</td><td><code>INSERT INTO Tarea (...) VALUES (...)</code></td><td>Botón «Guardar tarea»</td></tr>
+    <tr><td><code>GuardarTareaAsync()</code> (Id &gt; 0)</td><td><code>UPDATE Tarea SET ... WHERE Id = ?</code></td><td>Casilla de completada</td></tr>
+    <tr><td><code>EliminarTareaAsync()</code></td><td><code>DELETE FROM Tarea WHERE Id = ?</code></td><td>Deslizar → Eliminar</td></tr>
+    <tr><td><code>ContarTareasAsync()</code></td><td><code>SELECT COUNT(*) FROM Tarea WHERE Completada = ?</code></td><td>Progreso en el perfil</td></tr>
+    <tr><td><code>ObtenerMateriasAsync()</code></td><td><code>SELECT * FROM Materia ORDER BY Nombre</code></td><td>Picker de materias, vista Base de datos</td></tr>
+  </table>
+{{CODE:crud}}
+  <p>Para que todas las vistas usen la misma conexión, la clase se crea una sola vez en <code>App.xaml.cs</code>:</p>
+{{CODE:app}}
+</section>
+
+<!-- ============ 5. VISUALIZACIÓN ============ -->
+<section>
+  <h2>5. Visualización de los datos en la aplicación</h2>
+  <p>Las tres pantallas siguientes muestran información que sale directamente de la base de datos. La lista de tareas lee la tabla
+  <b>Tarea</b> cada vez que la vista aparece; el selector de materias se llena con la tabla <b>Materia</b> (por eso aparecen en
+  orden alfabético, como indica el <code>ORDER BY Nombre</code>); y la vista <b>Base de datos</b>, a la que se entra desde el
+  perfil, muestra el archivo, la ruta y todas las filas de las dos tablas con sus columnas.</p>
+  <div class="figs">
+    <figure><img src="capturas_bd/inicio.png"><figcaption><b>Figura 1.</b> Lista cargada desde la tabla Tarea.</figcaption></figure>
+    <figure><img src="capturas_bd/picker.png"><figcaption><b>Figura 2.</b> Picker llenado con la tabla Materia.</figcaption></figure>
+    <figure><img src="capturas_bd/bd1.png"><figcaption><b>Figura 3.</b> Vista «Base de datos» con las filas de ambas tablas.</figcaption></figure>
+  </div>
+{{CODE:cargar}}
+{{CODE:picker}}
+{{CODE:basedatospage}}
+</section>
+
+<!-- ============ 6. OPERACIONES ============ -->
+<section>
+  <h2>6. Operaciones sobre la tabla Tarea</h2>
+  <h3>6.1 Insertar</h3>
+  <p>En «Nueva tarea» llené el formulario con la tarea <i>Proyecto final de redes</i> (materia Redes de Computadoras, prioridad
+  Alta) y pulsé «Guardar tarea». El método <code>GuardarTareaAsync</code> hizo el <code>INSERT</code> y, al volver, la lista
+  leyó otra vez la tabla: la tarea nueva aparece en su lugar según la fecha de entrega y el contador subió de 3 a 4 pendientes.</p>
+  <div class="figs">
+    <figure><img src="capturas_bd/nueva.png"><figcaption><b>Figura 4.</b> Formulario antes de guardar.</figcaption></figure>
+    <figure><img src="capturas_bd/inicio_insert.png"><figcaption><b>Figura 5.</b> La lista después del INSERT (4 pendientes).</figcaption></figure>
+  </div>
+
+  <h3>6.2 Actualizar y eliminar</h3>
+  <p>Al marcar la casilla de una tarea, el enlace de datos cambia la propiedad <code>Completada</code> y el evento
+  <code>CheckedChanged</code> guarda el cambio con un <code>UPDATE</code>. Para eliminar, cada tarea está dentro de un
+  <code>SwipeView</code>: al deslizarla a la izquierda aparece el botón «Eliminar», la aplicación pide confirmación y ejecuta el
+  <code>DELETE</code>. En la prueba marqué <i>Diagrama entidad-relación</i> como completada y eliminé <i>Práctica de subredes</i>.</p>
+  <div class="figs">
+    <figure><img src="capturas_bd/swipe.png"><figcaption><b>Figura 6.</b> Tarea marcada (UPDATE) y opción Eliminar al deslizar.</figcaption></figure>
+    <figure><img src="capturas_bd/confirmar.png"><figcaption><b>Figura 7.</b> Confirmación antes del DELETE.</figcaption></figure>
+    <figure><img src="capturas_bd/inicio_delete.png"><figcaption><b>Figura 8.</b> Lista después de eliminar (2 y 2).</figcaption></figure>
+  </div>
+{{CODE:actualizar}}
+{{CODE:swipe}}
+</section>
+
+<!-- ============ 7. VERIFICACIÓN ============ -->
+<section>
+  <h2>7. Verificación del archivo de la base de datos</h2>
+  <p>Para comprobar que los datos realmente están guardados en SQLite, y no solo en la memoria de la aplicación, copié el archivo
+  <code>agenda.db3</code> desde el teléfono a la computadora con el comando
+  <code>adb exec-out run-as com.unicaribe.agendaestudiantil cat files/.local/share/agenda.db3 &gt; agenda.db3</code> y lo abrí con
+  SQLite. Esta es la estructura de las tablas que creó sqlite-net a partir de las clases del modelo:</p>
+{{ESQUEMA}}
+
+  <div class="bloque-tabla"><div class="tabla-titulo">Contenido de la tabla Tarea (SELECT * FROM Tarea)</div>
+  <table>
+    <tr><th>Id</th><th>Titulo</th><th>Materia</th><th>FechaEntrega (ticks / fecha)</th><th>Prioridad</th><th>Completada</th></tr>
+    {{FILAS_TAREA}}
+  </table></div>
+
+  <div class="bloque-tabla"><div class="tabla-titulo">Contenido de la tabla Materia (SELECT * FROM Materia)</div>
+  <table>
+    <tr><th style="width:8%">Id</th><th>Nombre</th><th>Profesor</th></tr>
+    {{FILAS_MATERIA}}
+  </table></div>
+
+  <p>Con esta revisión confirmé varias cosas:</p>
+  <ul>
+    <li>Las filas son las mismas que muestra la aplicación en la figura 3, incluida la tarea que agregué y los cambios de estado.</li>
+    <li>No existe la fila con <b>Id 4</b>: era <i>Práctica de subredes</i>, la que eliminé. Como la llave es
+        <code>AUTOINCREMENT</code>, SQLite no reutiliza ese número (tabla <code>sqlite_sequence</code>: {{SECUENCIA}}).</li>
+    <li><code>Completada</code> se guarda como entero (1/0) y <code>FechaEntrega</code> como número de <i>ticks</i> de .NET;
+        sqlite-net los convierte a <code>bool</code> y <code>DateTime</code> al leerlos.</li>
+    <li>Los datos <b>persisten</b>: después de cerrar la aplicación y reinstalarla, la lista volvió a mostrar las mismas tareas.</li>
+  </ul>
+
+  <h2>8. Cómo probar la aplicación</h2>
+  <ol>
+    <li>Abrir <code>AgendaEstudiantil.sln</code> en Visual Studio 2022 y restaurar los paquetes NuGet.</li>
+    <li>Marcar <code>AgendaEstudiantil.Android</code> como proyecto de inicio, conectar un teléfono Android con la depuración
+        USB activada y pulsar ▶.</li>
+    <li>Iniciar sesión, agregar, marcar o eliminar tareas, y abrir <i>Perfil → Ver base de datos</i> para ver las tablas.</li>
+  </ol>
+
+</section>
+
+</body>
+</html>

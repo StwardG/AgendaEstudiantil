@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Proyecto Xamarin: consumo de una API REST propia</title>
+<style>
+  @page { size: letter; margin: 16mm 18mm 24mm 18mm; }
+  :root { --navy: #1E3A5F; --azul: #2E6DA4; --acento: #F5A623; --verde: #2E9D63; --suave: #6B7785; --borde: #D5DDE8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #222; font-size: 10.5pt; line-height: 1.5; background: #fff; }
+  h1 { color: var(--navy); font-size: 22pt; margin: 0 0 6px; text-align: center; }
+  h2 { color: var(--navy); font-size: 14pt; margin: 18px 0 8px; break-after: avoid; }
+  h3 { color: var(--navy); font-size: 12pt; margin: 14px 0 6px; break-after: avoid; }
+  p { margin: 0 0 8px; text-align: justify; }
+  ul, ol { margin: 0 0 8px; padding-left: 20px; }
+  li { margin-bottom: 2px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #EEF2F7; padding: 0 3px; border-radius: 3px; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 7.8pt; line-height: 1.32; background: #F6F8FB;
+        border: 1px solid var(--borde); border-left: 4px solid var(--navy); border-radius: 4px; padding: 8px 10px;
+        margin: 6px 0 10px; white-space: pre-wrap; orphans: 5; widows: 5; }
+  .salto { break-before: page; }
+
+  .portada { text-align: center; padding-top: 70px; }
+  .portada .sub { font-size: 12pt; margin-bottom: 26px; }
+  .portada .datos { font-size: 11pt; line-height: 1.7; }
+  .portada .icono { width: 96px; height: 96px; border-radius: 22px; background: var(--navy); margin: 0 auto 26px;
+                    color: #fff; font-weight: bold; font-size: 40px; display: flex; align-items: center; justify-content: center;
+                    position: relative; }
+  .portada .icono::after { content: ""; position: absolute; left: 20px; right: 20px; bottom: 18px; height: 6px; border-radius: 3px; background: var(--acento); }
+  .portada .icono span { margin-top: -10px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 6px 0 10px; break-inside: avoid; }
+  th { background: var(--navy); color: #fff; padding: 4px 7px; text-align: left; }
+  td { border: 1px solid var(--borde); padding: 3px 7px; vertical-align: top; }
+  tr:nth-child(even) td { background: #F6F8FB; }
+  .verbo { display: inline-block; min-width: 52px; text-align: center; color: #fff; font-weight: bold; border-radius: 3px;
+           padding: 0 4px; font-size: 8pt; }
+  .get { background: #61AFFE; } .post { background: #49CC90; } .put { background: #FCA130; } .delete { background: #F93E3E; }
+
+  /* Diagrama de arquitectura */
+  .arq { display: flex; align-items: stretch; justify-content: center; gap: 6px; margin: 10px 0 4px; font-size: 8.5pt; }
+  .zona { border: 1.5px dashed var(--borde); border-radius: 10px; padding: 18px 8px 8px; position: relative; display: flex; gap: 6px; align-items: center; }
+  .zona .etq { position: absolute; top: 2px; left: 10px; font-size: 8pt; color: var(--suave); font-weight: bold; }
+  .caja { border: 2px solid var(--navy); border-radius: 8px; padding: 7px 8px; text-align: center; background: #fff; width: 112px; }
+  .caja b { display: block; color: var(--navy); font-size: 9pt; margin-bottom: 2px; }
+  .caja.bd { background: var(--navy); color: #fff; } .caja.bd b { color: #fff; }
+  .flecha { align-self: center; color: var(--navy); font-size: 15pt; }
+  .enlace { align-self: center; text-align: center; color: var(--navy); font-size: 8pt; line-height: 1.25; width: 92px; }
+  .enlace .linea { font-size: 16pt; line-height: 1; }
+
+  .figs { display: flex; justify-content: center; gap: 22px; margin: 8px 0 10px; break-inside: avoid; }
+  figure { margin: 0; text-align: center; width: 160px; }
+  figure img { width: 150px; border: 1px solid var(--borde); border-radius: 12px; }
+  figure.ancha { width: 100%; }
+  figure.ancha img { width: 82%; border-radius: 6px; }
+  figcaption { font-size: 8pt; color: var(--suave); margin-top: 4px; line-height: 1.3; }
+  figcaption b { color: var(--navy); }
+
+  .pasos { columns: 2; column-gap: 14px; }
+  .paso { break-inside: avoid; }
+  .paso-titulo { font-weight: bold; color: var(--navy); font-size: 9pt; margin-top: 4px; }
+  .paso pre { font-size: 7.2pt; margin-top: 2px; break-inside: avoid; }
+  .nota { font-size: 9pt; background: #FFF7E6; border-left: 4px solid var(--acento); padding: 6px 10px; margin: 8px 0; }
+</style>
+</head>
+<body>
+
+<!-- ============ PORTADA ============ -->
+<section class="portada">
+  <div class="icono"><span>AE</span></div>
+  <h1>Proyecto Xamarin: consumo de una API REST propia</h1>
+  <div class="sub">«Agenda Estudiantil» consumiendo la API AgendaApi (ASP.NET Core)</div>
+  <div class="datos">
+    <b>Estudiante:</b> Stward Ivanovich García Gómez<br>
+    <b>ID:</b> A00167645<br>
+    <b>Asignatura:</b> Programación IV<br>
+    <b>Universidad del Caribe (UNICARIBE)</b> – Ingeniería de Software<br>
+    Diciembre de 2026
+  </div>
+</section>
+
+<!-- ============ 1. ARQUITECTURA ============ -->
+<section class="salto">
+  <h2>1. Arquitectura de la solución</h2>
+  <p>Para esta actividad creé mi propia API REST, <b>AgendaApi</b>, y modifiqué la aplicación <b>Agenda Estudiantil</b> para que la
+  consuma. La API está hecha en <b>ASP.NET Core 9</b> con controladores; guarda los datos en su propia base de datos SQLite
+  mediante <b>Entity Framework Core</b> y expone las tareas y materias como recursos en formato <b>JSON</b>. La app Xamarin se comunica
+  con ella por HTTP usando <code>HttpClient</code>: lee con <code>GET</code>, crea con <code>POST</code>, modifica con
+  <code>PUT</code> y elimina con <code>DELETE</code>.</p>
+
+  <div class="arq">
+    <div class="zona"><span class="etq">Teléfono Honor (Android 16)</span>
+      <div class="caja"><b>Vistas XAML</b>InicioPage, NuevaTarea, Perfil, ApiPage</div>
+      <div class="flecha">→</div>
+      <div class="caja"><b>ApiServicio</b>HttpClient + Newtonsoft.Json</div>
+    </div>
+    <div class="enlace"><div class="linea">⇄</div>HTTP + JSON<br>puerto 5080<br><small>(adb reverse por USB)</small></div>
+    <div class="zona"><span class="etq">Computadora</span>
+      <div class="caja"><b>AgendaApi</b>ASP.NET Core 9 (controladores)</div>
+      <div class="flecha">→</div>
+      <div class="caja bd"><b>agenda_api.db</b>EF Core + SQLite</div>
+    </div>
+  </div>
+  <p style="font-size:9pt;color:#6B7785;text-align:center">La SQLite local de la actividad anterior sigue disponible: en el perfil se puede elegir el origen de datos.</p>
+
+  <h2>2. Creación de la API REST (AgendaApi)</h2>
+  <p>Creé un proyecto <b>ASP.NET Core Web API</b> dentro de la misma solución (<code>AgendaApi</code>) e instalé dos paquetes NuGet:
+  <code>Microsoft.EntityFrameworkCore.Sqlite</code> 9.0.0, para la base de datos, y <code>Swashbuckle.AspNetCore</code> 7.2.0, para
+  generar la documentación y la página de pruebas de Swagger. La API escucha en <code>http://localhost:5080</code>.</p>
+
+  <h3>2.1 Modelo y base de datos</h3>
+  <p>El modelo <code>Tarea</code> tiene la misma estructura que en la app. Las anotaciones (<code>[Required]</code>,
+  <code>[StringLength]</code>, <code>[RegularExpression]</code>) hacen que la API rechace automáticamente los datos inválidos con
+  un error <b>400</b>. El contexto de Entity Framework define las tablas; al arrancar, la API crea el archivo
+  <code>agenda_api.db</code> y carga datos iniciales si está vacío.</p>
+{{CODE:api_modelo}}
+{{CODE:api_contexto}}
+
+  <h3>2.2 Endpoints</h3>
+  <table>
+    <tr><th style="width:12%">Método</th><th style="width:24%">Ruta</th><th>Descripción</th><th style="width:26%">Respuesta</th></tr>
+    <tr><td><span class="verbo get">GET</span></td><td><code>/api/estado</code></td><td>Estado del servicio y cantidad de registros</td><td>200 OK</td></tr>
+    <tr><td><span class="verbo get">GET</span></td><td><code>/api/materias</code></td><td>Lista de materias ordenadas por nombre</td><td>200 OK</td></tr>
+    <tr><td><span class="verbo get">GET</span></td><td><code>/api/tareas</code></td><td>Todas las tareas; acepta <code>?completada=true|false</code></td><td>200 OK</td></tr>
+    <tr><td><span class="verbo get">GET</span></td><td><code>/api/tareas/{id}</code></td><td>Una tarea por su Id</td><td>200 OK / 404 Not Found</td></tr>
+    <tr><td><span class="verbo post">POST</span></td><td><code>/api/tareas</code></td><td>Crea una tarea con el JSON recibido</td><td>201 Created / 400 Bad Request</td></tr>
+    <tr><td><span class="verbo put">PUT</span></td><td><code>/api/tareas/{id}</code></td><td>Reemplaza los datos de una tarea</td><td>204 No Content / 404 / 400</td></tr>
+    <tr><td><span class="verbo delete">DELETE</span></td><td><code>/api/tareas/{id}</code></td><td>Elimina una tarea</td><td>204 No Content / 404</td></tr>
+  </table>
+{{CODE:api_controlador}}
+  <p>En <code>Program.cs</code> se registran los controladores, la base de datos y Swagger. También agregué un pequeño
+  <i>middleware</i> que escribe en la consola cada petición recibida (método, ruta, código de respuesta, tiempo y cliente), lo que
+  después me sirvió para comprobar que las peticiones llegaban desde el teléfono.</p>
+{{CODE:api_program}}
+</section>
+
+<!-- ============ 3. PRUEBAS DE LA API ============ -->
+<section class="salto">
+  <h2>3. Pruebas de la API</h2>
+  <p>Antes de conectar la app probé la API por separado. Swagger genera automáticamente la documentación de todos los endpoints y
+  los esquemas de datos en <code>/swagger</code>:</p>
+  <div class="figs"><figure class="ancha"><img src="capturas_api/swagger.png">
+    <figcaption><b>Figura 1.</b> Documentación de AgendaApi generada por Swagger (http://localhost:5080/swagger).</figcaption></figure></div>
+
+  <p>Luego hice un ciclo completo con <code>curl</code> desde la terminal: crear una tarea, modificarla, consultarla, eliminarla y
+  comprobar que ya no existe, además de enviar datos inválidos para probar la validación. Estas son las respuestas reales del
+  servidor (se omite el <code>traceId</code> de los errores):</p>
+  <div class="pasos">
+{{CURL}}
+  </div>
+  <div class="pasos">
+<div class="paso">{{NUEVA_JSON}}</div>
+<div class="paso">{{INVALIDA_JSON}}</div>
+  </div>
+</section>
+
+<!-- ============ 4. CONSUMO DESDE XAMARIN ============ -->
+<section class="salto">
+  <h2>4. Consumo de la API desde Xamarin</h2>
+  <h3>4.1 Preparación del proyecto</h3>
+  <p>Instalé <code>Newtonsoft.Json</code> en los dos proyectos de la app para convertir objetos C# a JSON y viceversa. Como la API se
+  usa por <code>http</code> (sin certificado), en el manifiesto de Android permití el tráfico sin cifrar con
+  <code>usesCleartextTraffic</code>; desde Android 9 está bloqueado por defecto.</p>
+{{CODE:xam_paquete}}
+{{CODE:xam_manifest}}
+
+  <h3>4.2 Interfaz común y servicio HTTP</h3>
+  <p>Para no tener que reescribir las vistas, creé la interfaz <code>IRepositorio</code> con las operaciones que necesitan. La
+  implementan dos clases: <code>BaseDatos</code> (la SQLite local de la actividad anterior) y la nueva <code>ApiServicio</code>, que
+  hace las peticiones HTTP. Las propiedades calculadas de <code>Tarea</code> (color, texto de la fecha) llevan
+  <code>[JsonIgnore]</code> para no enviarlas a la API.</p>
+{{CODE:xam_interfaz}}
+{{CODE:xam_servicio}}
+
+  <h3>4.3 Selección del origen de datos</h3>
+  <p><code>App.Repositorio</code> devuelve el servicio de la API o la base local según el interruptor del perfil, y la dirección de
+  la API se guarda con <code>Preferences</code>. Las vistas solo llaman a <code>App.Repositorio</code>; si la API no responde,
+  muestran un mensaje en lugar de cerrarse.</p>
+{{CODE:xam_app}}
+{{CODE:xam_vista}}
+  <div class="nota"><b>¿Cómo llega el teléfono a la API?</b> La API corre en la computadora en <code>localhost:5080</code>. Con el
+  comando <code>adb reverse tcp:5080 tcp:5080</code>, el puerto 5080 del teléfono se redirige por el cable USB al de la computadora,
+  así que la app usa <code>http://127.0.0.1:5080/</code>. En un emulador sería <code>http://10.0.2.2:5080/</code>, y en una red
+  Wi-Fi se puede escribir la IP de la computadora en el perfil.</div>
+</section>
+
+<!-- ============ 5. LA APP CONSUMIENDO LA API ============ -->
+<section>
+  <h2>5. La aplicación consumiendo la API</h2>
+  <p>Con la API en ejecución, abrí la app en el teléfono Honor. La pantalla principal indica que los datos vienen de la API REST y
+  muestra las tareas que devolvió <code>GET /api/tareas</code>. En el perfil está el interruptor del origen de datos y la dirección
+  de la API, y la vista <b>API REST</b> permite consultar los endpoints y ver la respuesta tal como llega: código HTTP, tiempo y
+  JSON.</p>
+  <div class="figs">
+    <figure><img src="capturas_api/inicio.png"><figcaption><b>Figura 2.</b> Tareas obtenidas con GET /api/tareas.</figcaption></figure>
+    <figure><img src="capturas_api/perfil.png"><figcaption><b>Figura 3.</b> Origen de datos y dirección de la API.</figcaption></figure>
+    <figure><img src="capturas_api/api_estado.png"><figcaption><b>Figura 4.</b> GET /api/estado: 200 OK en 27 ms.</figcaption></figure>
+  </div>
+
+  <h3>5.1 Crear, modificar y eliminar desde la app</h3>
+  <p>Creé la tarea <i>Documentar la API con Swagger</i> desde el formulario (<code>POST</code>); el selector de materias se llenó con
+  <code>GET /api/materias</code>. Después marqué <i>Normalización hasta 3FN</i> como completada (<code>PUT</code>) y eliminé
+  <i>Configurar VLAN en Packet Tracer</i> deslizándola (<code>DELETE</code>).</p>
+  <div class="figs">
+    <figure><img src="capturas_api/nueva.png"><figcaption><b>Figura 5.</b> Formulario: se envía con POST.</figcaption></figure>
+    <figure><img src="capturas_api/inicio_post.png"><figcaption><b>Figura 6.</b> La tarea creada ya aparece (4 pendientes).</figcaption></figure>
+    <figure><img src="capturas_api/confirmar.png"><figcaption><b>Figura 7.</b> Confirmación antes del DELETE.</figcaption></figure>
+  </div>
+  <div class="figs">
+    <figure><img src="capturas_api/api_tareas.png"><figcaption><b>Figura 8.</b> JSON de GET /api/tareas en la vista API REST.</figcaption></figure>
+    <figure><img src="capturas_api/inicio_delete.png"><figcaption><b>Figura 9.</b> Estado final: tarea 2 completada y la 4 eliminada.</figcaption></figure>
+  </div>
+
+  <h3>5.2 Registro del servidor</h3>
+  <p>Mientras usaba la app, la consola de AgendaApi registró cada petición. La columna final muestra el encabezado
+  <code>X-Cliente</code> que envía la app, lo que confirma que las peticiones venían del teléfono:</p>
+{{REGISTRO}}
+  <p style="font-size:9pt;color:#6B7785">Los dos <code>PUT /api/tareas/4</code> corresponden a que toqué por error la casilla de esa
+  tarea y la volví a desmarcar antes de eliminarla.</p>
+</section>
+
+<!-- ============ 6. VERIFICACIÓN ============ -->
+<section>
+  <h2>6. Verificación en la API</h2>
+  <p>Al terminar, consulté la API desde la computadora con <code>curl http://localhost:5080/api/tareas</code> para comprobar que los
+  cambios hechos en el teléfono quedaron guardados en el servidor:</p>
+  <table>
+    <tr><th style="width:6%">id</th><th>titulo</th><th>materia</th><th>fechaEntrega</th><th>prioridad</th><th>completada</th></tr>
+    {{FILAS_VERIFICACION}}
+  </table>
+  <ul>
+    <li>La tarea <b>5</b>, <i>Documentar la API con Swagger</i>, es la que creé con el POST desde la app.</li>
+    <li>La tarea <b>2</b> aparece con <code>completada: true</code> por el PUT.</li>
+    <li>La tarea <b>4</b> ya no existe: <code>curl http://localhost:5080/api/tareas/4</code> responde <code>{{RESPUESTA_404}}</code>.</li>
+  </ul>
+
+  <h2>7. Cómo ejecutar el proyecto</h2>
+  <ol>
+    <li>Iniciar la API: en la carpeta <code>AgendaApi</code>, ejecutar <code>dotnet run</code> (o iniciar el proyecto
+        <i>AgendaApi</i> desde Visual Studio). La documentación queda en <code>http://localhost:5080/swagger</code>.</li>
+    <li>Conectar el teléfono con la depuración USB activada y ejecutar <code>adb reverse tcp:5080 tcp:5080</code>.</li>
+    <li>Ejecutar <code>AgendaEstudiantil.Android</code> desde Visual Studio 2022, iniciar sesión y usar la app. En
+        <i>Perfil</i> se puede cambiar la dirección de la API o volver a la SQLite local.</li>
+  </ol>
+</section>
+
+</body>
+</html>

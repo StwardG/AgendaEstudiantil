@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Proyecto Xamarin: vistas e interfaz de usuario</title>
+<style>
+  @page { size: letter; margin: 16mm 18mm 24mm 18mm; }
+  :root {
+    --navy: #1E3A5F; --azul: #2E6DA4; --acento: #F5A623; --fondo: #F3F6FA;
+    --texto: #1F2933; --suave: #6B7785; --verde: #2E9D63; --rojo: #D64545; --borde: #D5DDE8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #222; font-size: 10.5pt; line-height: 1.5; background: #fff; }
+  h1 { color: var(--navy); font-size: 22pt; margin: 0 0 6px; text-align: center; }
+  h2 { color: var(--navy); font-size: 14pt; margin: 18px 0 8px; }
+  h3 { color: var(--navy); font-size: 12pt; margin: 14px 0 6px; }
+  h4 { color: var(--navy); font-size: 10.5pt; margin: 10px 0 4px; }
+  p { margin: 0 0 8px; text-align: justify; }
+  ul, ol { margin: 0 0 8px; padding-left: 20px; }
+  li { margin-bottom: 2px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #EEF2F7; padding: 0 3px; border-radius: 3px; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 7.8pt; line-height: 1.32; background: #F6F8FB;
+        border: 1px solid var(--borde); border-left: 4px solid var(--navy); border-radius: 4px; padding: 8px 10px;
+        margin: 6px 0 10px; white-space: pre-wrap; orphans: 5; widows: 5; }
+  .salto { break-before: page; }
+
+  /* Portada */
+  .portada { text-align: center; padding-top: 70px; }
+  .portada .sub { font-size: 12pt; margin-bottom: 26px; }
+  .portada .datos { font-size: 11pt; line-height: 1.7; }
+  .portada .icono { width: 96px; height: 96px; border-radius: 22px; background: var(--navy); margin: 0 auto 26px;
+                    color: #fff; font-weight: bold; font-size: 40px; display: flex; align-items: center; justify-content: center;
+                    position: relative; }
+  .portada .icono::after { content: ""; position: absolute; left: 20px; right: 20px; bottom: 18px; height: 6px; border-radius: 3px; background: var(--acento); }
+  .portada .icono span { margin-top: -10px; }
+  .intro { margin-top: 60px; text-align: left; }
+
+  /* Tablas */
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 6px 0 10px; }
+  th { background: var(--navy); color: #fff; padding: 4px 7px; text-align: left; }
+  td { border: 1px solid var(--borde); padding: 2px 7px; vertical-align: top; }
+  tr:nth-child(even) td { background: #F6F8FB; }
+  td:first-child { font-weight: bold; color: var(--navy); white-space: nowrap; }
+
+  .arbol { font-family: Consolas, "Courier New", monospace; font-size: 8.6pt; line-height: 1.45; background: #F6F8FB;
+           border: 1px solid var(--borde); border-radius: 4px; padding: 10px 14px; white-space: pre; }
+  .arbol b { color: var(--navy); }
+  .arbol i { color: var(--suave); font-style: normal; }
+
+  /* Diagrama de navegación */
+  .nav { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 0 4px; font-size: 8.5pt; }
+  .nodo { border: 2px solid var(--navy); border-radius: 8px; padding: 8px 10px; text-align: center; background: #fff; min-width: 108px; }
+  .nodo b { display: block; color: var(--navy); font-size: 9.5pt; }
+  .nodo.raiz { background: var(--navy); color: #fff; }
+  .nodo.raiz b { color: #fff; }
+  .flecha { text-align: center; color: var(--suave); font-size: 8pt; line-height: 1.2; }
+  .flecha .linea { font-size: 16pt; color: var(--navy); line-height: 1; }
+  .col { display: flex; flex-direction: column; gap: 10px; }
+  .fila { display: flex; align-items: center; gap: 6px; }
+  .nota-nav { text-align: center; font-size: 8.5pt; color: var(--suave); margin-bottom: 8px; }
+
+  /* Sección de cada vista */
+  .vista-grid { display: grid; grid-template-columns: 190px 1fr; gap: 22px; align-items: start; }
+  figure { margin: 0; text-align: center; break-inside: avoid; }
+  figcaption { font-size: 8.5pt; color: var(--suave); margin-top: 6px; line-height: 1.35; }
+  figcaption b { color: var(--navy); }
+  img.captura { width: 172px; border: 1px solid var(--borde); border-radius: 14px; }
+
+  /* ---- Maqueta de teléfono (unidades ≈ dp, reducidas con zoom) ---- */
+  .telefono { zoom: 0.52; width: 380px; margin: 0 auto; border: 10px solid #15181C; border-radius: 40px; overflow: hidden;
+              background: var(--fondo); font-family: Roboto, "Segoe UI", Arial, sans-serif; color: var(--texto); text-align: left;
+              box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+  .pantalla { height: 780px; display: flex; flex-direction: column; }
+  .estado { height: 24px; background: #152B47; color: #fff; font-size: 12px; display: flex; align-items: center;
+            justify-content: space-between; padding: 0 16px; flex: none; }
+  .barra { height: 56px; background: var(--navy); color: #fff; display: flex; align-items: center; padding: 0 16px;
+           font-size: 20px; font-weight: 500; flex: none; gap: 24px; }
+  .barra .accion { margin-left: auto; font-size: 14px; font-weight: 500; letter-spacing: .5px; }
+  .barra .atras { font-size: 22px; }
+  .contenido { flex: 1; overflow: hidden; position: relative; }
+  .navegacion { height: 48px; background: #000; color: #ddd; display: flex; justify-content: space-around; align-items: center;
+                font-size: 18px; flex: none; }
+  .tarjeta { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+  .lbl { font-size: 13px; font-weight: bold; color: var(--texto); margin-top: 8px; }
+  .entry { height: 45px; border-bottom: 2px solid var(--azul); font-size: 16px; display: flex; align-items: flex-end;
+           padding: 0 4px 8px; color: var(--texto); }
+  .entry.ph { color: #9AA4B0; border-bottom-color: #8A94A0; border-bottom-width: 1px; }
+  .entry.picker::after { content: ""; }
+  .switch { width: 36px; height: 14px; border-radius: 7px; background: #A9C4E0; position: relative; flex: none; margin: 0 8px; }
+  .switch::after { content: ""; position: absolute; width: 20px; height: 20px; border-radius: 50%; background: var(--navy);
+                   right: -4px; top: -3px; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  .switch.azul::after { background: var(--azul); }
+  .boton { height: 50px; border-radius: 10px; background: var(--navy); color: #fff; font-weight: bold; font-size: 14px;
+           display: flex; align-items: center; justify-content: center; letter-spacing: .5px; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  .boton.sec { background: transparent; color: var(--navy); border: 1.5px solid var(--navy); box-shadow: none; }
+  .circulo { width: 90px; height: 90px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+             font-weight: bold; margin: 0 auto; }
+  .radio { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; margin-right: 18px; }
+  .radio i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #757575; display: inline-block; position: relative; }
+  .radio i.on { border-color: var(--azul); }
+  .radio i.on::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--azul); }
+  .check { width: 20px; height: 20px; border: 2px solid #757575; border-radius: 3px; margin: 0 auto; position: relative; }
+  .check.on { background: var(--verde); border-color: var(--verde); }
+  .check.on::after { content: "✓"; color: #fff; font-size: 15px; font-weight: bold; position: absolute; left: 2px; top: -3px; }
+  .item { background: #fff; border: 1px solid #E1E7EF; border-radius: 12px; display: flex; overflow: hidden; margin-bottom: 10px; }
+  .item .prio { width: 6px; flex: none; }
+  .item .info { flex: 1; padding: 12px 12px; }
+  .item .t { font-size: 15px; font-weight: bold; }
+  .item .m { font-size: 13px; color: var(--azul); }
+  .item .f { font-size: 12px; color: var(--suave); }
+  .item .est { width: 74px; flex: none; display: flex; flex-direction: column; justify-content: center; align-items: center;
+               font-size: 10px; color: var(--suave); gap: 4px; padding-right: 8px; }
+  .fila-dato { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 12px; }
+  .fila-dato span:first-child { color: var(--suave); }
+  .fila-dato span:last-child { font-weight: bold; }
+  .stepper { display: flex; border-radius: 4px; overflow: hidden; }
+  .stepper span { width: 46px; height: 36px; background: #E0E0E0; display: flex; align-items: center; justify-content: center;
+                  font-size: 20px; color: #333; }
+  .stepper span + span { border-left: 1px solid #C8C8C8; }
+</style>
+</head>
+<body>
+
+<!-- ============ PORTADA ============ -->
+<section class="portada">
+  <div class="icono"><span>AE</span></div>
+  <h1>Proyecto Xamarin: vistas e interfaz de usuario</h1>
+  <div class="sub">Aplicación móvil «Agenda Estudiantil» con Xamarin.Forms</div>
+  <div class="datos">
+    <b>Estudiante:</b> Stward Ivanovich García Gómez<br>
+    <b>ID:</b> A00167645<br>
+    <b>Asignatura:</b> Programación IV<br>
+    <b>Universidad del Caribe (UNICARIBE)</b> – Ingeniería de Software<br>
+    Diciembre de 2026
+  </div>
+
+  <div class="intro">
+    <h2>Introducción</h2>
+    <p>Para esta actividad creé un proyecto nuevo con Xamarin.Forms en Visual Studio 2022 y diseñé sus vistas e interfaz de usuario.
+    La aplicación se llama <b>Agenda Estudiantil</b> y sirve para que un estudiante lleve el control de sus tareas y fechas de entrega
+    de cada materia. Elegí este tema porque me permitía usar muchos controles distintos: campos de texto, listas, selectores de fecha,
+    interruptores, casillas, botones de opción y barras de progreso.</p>
+    <p>La aplicación tiene cuatro vistas: <b>inicio de sesión</b>, <b>lista de tareas</b>, <b>registro de una nueva tarea</b> y
+    <b>perfil del estudiante</b>. Cada vista está hecha en XAML, con su archivo de código en C# (<i>code-behind</i>) para manejar
+    los eventos. Los colores y estilos están centralizados en <code>App.xaml</code>, de modo que toda la aplicación mantiene la
+    misma apariencia.</p>
+  </div>
+</section>
+
+<!-- ============ CREACIÓN DEL PROYECTO ============ -->
+<section class="salto">
+  <h2>1. Creación del proyecto</h2>
+  <p>El proyecto se crea en <b>Visual Studio 2022 Community</b> con la carga de trabajo <i>Desarrollo móvil con .NET</i>,
+  que es la última versión que incluye las plantillas de Xamarin. Los pasos son:</p>
+  <ol>
+    <li>Abrir Visual Studio 2022 y elegir <b>Crear un proyecto</b>.</li>
+    <li>Buscar y seleccionar la plantilla <b>Aplicación móvil (Xamarin.Forms)</b>.</li>
+    <li>Escribir el nombre del proyecto: <code>AgendaEstudiantil</code>, y elegir la carpeta donde se guardará.</li>
+    <li>En la ventana de plantillas, seleccionar <b>En blanco</b> y marcar la plataforma <b>Android</b>.</li>
+    <li>Pulsar <b>Crear</b>. Visual Studio genera la solución con dos proyectos: el compartido y el de Android.</li>
+    <li>Agregar las carpetas <code>Models</code> y <code>Views</code>, y dentro de <code>Views</code> crear cada pantalla con
+        <i>Agregar → Nuevo elemento → Página de contenido</i> (ContentPage en XAML).</li>
+  </ol>
+  <p>La solución usa <b>Xamarin.Forms 5.0.0.2662</b> y <b>Xamarin.Essentials 1.8.1</b>. El proyecto compartido es una biblioteca
+  <b>.NET Standard 2.0</b>, donde está toda la interfaz y la lógica. El proyecto Android solo contiene lo necesario para arrancar la
+  aplicación en el teléfono (actividad principal, manifiesto, ícono y tema).</p>
+
+  <h3>Estructura de la solución</h3>
+<div class="arbol"><b>AgendaEstudiantil.sln</b>
+├── <b>AgendaEstudiantil</b>                 <i>(proyecto compartido .NET Standard 2.0)</i>
+│   ├── App.xaml / App.xaml.cs        <i>colores, estilos y página inicial</i>
+│   ├── AssemblyInfo.cs               <i>activa la compilación de XAML (XamlC)</i>
+│   ├── <b>Models</b>
+│   │   ├── Tarea.cs                  <i>modelo de una tarea (INotifyPropertyChanged)</i>
+│   │   └── Datos.cs                  <i>materias y lista de tareas en memoria</i>
+│   └── <b>Views</b>
+│       ├── LoginPage.xaml (.cs)      <i>inicio de sesión</i>
+│       ├── InicioPage.xaml (.cs)     <i>lista de tareas y resumen</i>
+│       ├── NuevaTareaPage.xaml (.cs) <i>formulario de registro</i>
+│       └── PerfilPage.xaml (.cs)     <i>datos del estudiante y preferencias</i>
+└── <b>AgendaEstudiantil.Android</b>         <i>(proyecto Xamarin.Android, API 33)</i>
+    ├── MainActivity.cs               <i>inicia Xamarin.Forms y carga App</i>
+    ├── Properties/AndroidManifest.xml
+    └── Resources/                    <i>ícono (mipmap) y tema (styles.xml)</i></div>
+
+  <h3>Recursos globales (App.xaml)</h3>
+  <p>En lugar de repetir colores y tamaños en cada pantalla, definí un <code>ResourceDictionary</code> con la paleta de la
+  aplicación y estilos reutilizables (<code>Titulo</code>, <code>Subtitulo</code>, <code>Etiqueta</code>, <code>BotonPrincipal</code>,
+  <code>BotonSecundario</code> y <code>Tarjeta</code>). Las vistas los usan con <code>{StaticResource ...}</code>.</p>
+{{CODE:app}}
+</section>
+
+<!-- ============ NAVEGACIÓN ============ -->
+<section>
+  <h2>2. Navegación entre vistas</h2>
+  <p>La aplicación arranca en <code>LoginPage</code>. Cuando el usuario inicia sesión, la página principal se reemplaza por una
+  <code>NavigationPage</code> que contiene <code>InicioPage</code>. Desde ahí se abren las demás vistas con
+  <code>Navigation.PushAsync()</code> y se regresa con <code>PopAsync()</code> o con el botón atrás del teléfono.</p>
+
+  <div class="nav">
+    <div class="nodo raiz"><b>LoginPage</b>Inicio de sesión</div>
+    <div class="flecha"><div class="linea">→</div>Iniciar<br>sesión</div>
+    <div class="nodo"><b>InicioPage</b>Mis tareas<br><small>(dentro de NavigationPage)</small></div>
+    <div class="col">
+      <div class="fila"><div class="flecha"><div class="linea">⇄</div>«+ Nueva tarea»</div><div class="nodo"><b>NuevaTareaPage</b>Registro</div></div>
+      <div class="fila"><div class="flecha"><div class="linea">⇄</div>«Perfil»</div><div class="nodo"><b>PerfilPage</b>Mi perfil</div></div>
+    </div>
+  </div>
+  <div class="nota-nav">«Cerrar sesión» en PerfilPage vuelve a LoginPage.</div>
+
+  <h2>3. Controles utilizados</h2>
+  <table>
+    <tr><th style="width:22%">Control</th><th>Uso dentro de la aplicación</th><th style="width:24%">Vista</th></tr>
+    <tr><td>ContentPage</td><td>Contenedor base de cada pantalla.</td><td>Todas</td></tr>
+    <tr><td>NavigationPage</td><td>Barra superior con título y navegación hacia atrás.</td><td>Inicio, Nueva tarea, Perfil</td></tr>
+    <tr><td>StackLayout</td><td>Organiza elementos en vertical u horizontal.</td><td>Todas</td></tr>
+    <tr><td>Grid</td><td>Distribución en filas y columnas (resumen, tarjetas, datos del perfil).</td><td>Inicio, Nueva tarea, Perfil</td></tr>
+    <tr><td>ScrollView</td><td>Permite desplazar el contenido en pantallas pequeñas.</td><td>Login, Nueva tarea, Perfil</td></tr>
+    <tr><td>Frame</td><td>Tarjetas con esquinas redondeadas y sombra; círculos del logo y del avatar.</td><td>Todas</td></tr>
+    <tr><td>Label / Span</td><td>Textos, títulos y el enlace «Regístrate» con <code>FormattedString</code>.</td><td>Todas</td></tr>
+    <tr><td>Entry</td><td>Usuario, contraseña (<code>IsPassword</code>) y título de la tarea.</td><td>Login, Nueva tarea</td></tr>
+    <tr><td>Editor</td><td>Descripción de varias líneas.</td><td>Nueva tarea</td></tr>
+    <tr><td>Button</td><td>Acciones principales y secundarias con estilos propios.</td><td>Todas</td></tr>
+    <tr><td>Switch</td><td>Recordar usuario, recordatorio y notificaciones.</td><td>Login, Nueva tarea, Perfil</td></tr>
+    <tr><td>Picker</td><td>Selección de la materia.</td><td>Nueva tarea</td></tr>
+    <tr><td>DatePicker</td><td>Fecha de entrega, con fecha mínima igual a hoy.</td><td>Nueva tarea</td></tr>
+    <tr><td>RadioButton</td><td>Prioridad Alta, Media o Baja.</td><td>Nueva tarea</td></tr>
+    <tr><td>CollectionView</td><td>Lista de tareas con plantilla (<code>DataTemplate</code>) y enlace de datos.</td><td>Inicio</td></tr>
+    <tr><td>CheckBox</td><td>Marcar una tarea como completada.</td><td>Inicio</td></tr>
+    <tr><td>BoxView</td><td>Barra de color que indica la prioridad de la tarea.</td><td>Inicio</td></tr>
+    <tr><td>ProgressBar</td><td>Porcentaje de tareas completadas.</td><td>Perfil</td></tr>
+    <tr><td>Stepper</td><td>Ajustar el tamaño de letra de ejemplo.</td><td>Perfil</td></tr>
+    <tr><td>ToolbarItem</td><td>Botón «Perfil» en la barra superior.</td><td>Inicio</td></tr>
+    <tr><td>DisplayAlert</td><td>Mensajes de validación, confirmación y detalle.</td><td>Todas</td></tr>
+  </table>
+</section>
+
+<!-- ============ VISTA 1: LOGIN ============ -->
+<section class="salto">
+  <h2>4. Vistas de la aplicación</h2>
+  <h3>4.1 Inicio de sesión (LoginPage)</h3>
+  <div class="vista-grid">
+    <figure>
+<!--MOCK:login-->
+      <div class="telefono"><div class="pantalla">
+        <div class="estado"><span>9:41</span><span>▾ ▴ ▮</span></div>
+        <div class="contenido" style="padding:60px 28px 28px">
+          <div class="circulo" style="background:var(--navy);color:#fff;font-size:34px">AE</div>
+          <div style="text-align:center;font-size:24px;font-weight:bold;color:var(--navy);margin-top:24px">Agenda Estudiantil</div>
+          <div style="text-align:center;font-size:14px;color:var(--suave);margin:14px 0 34px">Organiza tus tareas y entregas de la universidad</div>
+          <div class="tarjeta">
+            <div class="lbl" style="margin-top:0">Usuario</div>
+            <div class="entry ph">Ej. stward.garcia</div>
+            <div class="lbl">Contraseña</div>
+            <div class="entry ph">••••••••</div>
+            <div style="display:flex;align-items:center;margin-top:16px;font-size:15px"><div class="switch"></div><span style="margin-left:8px">Recordar mi usuario</span></div>
+          </div>
+          <div class="boton" style="margin-top:20px">INICIAR SESIÓN</div>
+          <div style="text-align:center;font-size:14px;margin-top:22px"><span style="color:var(--suave)">¿No tienes cuenta? </span><b style="color:var(--azul)">Regístrate</b></div>
+        </div>
+        <div class="navegacion"><span>◁</span><span>○</span><span>▢</span></div>
+      </div></div>
+<!--/MOCK:login-->
+      <figcaption><b>Figura 1.</b> {{TIPO:login}} Inicio de sesión.</figcaption>
+    </figure>
+    <div>
+      <p>Es la primera pantalla que ve el usuario. Muestra el logotipo de la aplicación (un <code>Frame</code> circular con las
+      iniciales), el nombre y una tarjeta con los campos de acceso.</p>
+      <h4>Elementos de la interfaz</h4>
+      <ul>
+        <li><b>Entry</b> de usuario con teclado de correo y <b>Entry</b> de contraseña con <code>IsPassword="True"</code>.</li>
+        <li><b>Switch</b> «Recordar mi usuario».</li>
+        <li><b>Button</b> «Iniciar sesión» con el estilo <code>BotonPrincipal</code>.</li>
+        <li><b>Label</b> con <code>FormattedString</code>: la palabra «Regístrate» es un <code>Span</code> con un
+            <code>TapGestureRecognizer</code>.</li>
+        <li><b>Label</b> de error en rojo, oculto hasta que falla la validación.</li>
+      </ul>
+      <h4>Comportamiento</h4>
+      <p>Al pulsar el botón se valida que ambos campos tengan texto y que la contraseña tenga al menos 4 caracteres. Si algo
+      falta, se muestra el mensaje de error debajo de la tarjeta. Si todo está bien, se abre la vista de tareas dentro de una
+      <code>NavigationPage</code>.</p>
+    </div>
+  </div>
+{{CODE:login}}
+</section>
+
+<!-- ============ VISTA 2: INICIO ============ -->
+<section class="salto">
+  <h3>4.2 Lista de tareas (InicioPage)</h3>
+  <div class="vista-grid">
+    <figure>
+<!--MOCK:inicio-->
+      <div class="telefono"><div class="pantalla">
+        <div class="estado"><span>9:41</span><span>▾ ▴ ▮</span></div>
+        <div class="barra"><span>Mis tareas</span><span class="accion">PERFIL</span></div>
+        <div class="contenido" style="padding:16px 16px 12px;display:flex;flex-direction:column">
+          <div style="font-size:22px;font-weight:bold;color:var(--navy)">Hola, Stward</div>
+          <div style="font-size:14px;color:var(--suave)">Lunes, 7 de diciembre</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+            <div class="tarjeta" style="background:var(--navy);padding:14px"><div style="color:#fff;font-size:28px;font-weight:bold">3</div><div style="color:#D6E2F0;font-size:13px">Pendientes</div></div>
+            <div class="tarjeta" style="background:var(--verde);padding:14px"><div style="color:#fff;font-size:28px;font-weight:bold">1</div><div style="color:#D9F2E5;font-size:13px">Completadas</div></div>
+          </div>
+          <div class="lbl" style="font-size:16px;margin:20px 0 12px">Próximas entregas</div>
+          <div style="flex:1;overflow:hidden">
+            <div class="item"><div class="prio" style="background:var(--rojo)"></div><div class="info"><div class="t">Proyecto Xamarin: vistas</div><div class="m">Programación IV</div><div class="f">Entrega: 09/12/2026</div></div><div class="est"><div class="check"></div>Pendiente</div></div>
+            <div class="item"><div class="prio" style="background:var(--acento)"></div><div class="info"><div class="t">Diagrama entidad-relación</div><div class="m">Base de Datos II</div><div class="f">Entrega: 12/12/2026</div></div><div class="est"><div class="check"></div>Pendiente</div></div>
+            <div class="item"><div class="prio" style="background:var(--acento)"></div><div class="info"><div class="t">Matriz de herramientas Xamarin</div><div class="m">Programación IV</div><div class="f">Entrega: 06/12/2026</div></div><div class="est"><div class="check on"></div>Completada</div></div>
+            <div class="item"><div class="prio" style="background:var(--verde)"></div><div class="info"><div class="t">Práctica de subredes</div><div class="m">Redes de Computadoras</div><div class="f">Entrega: 15/12/2026</div></div><div class="est"><div class="check"></div>Pendiente</div></div>
+          </div>
+          <div class="boton" style="margin-top:12px;background:var(--acento);color:var(--navy)">+&nbsp; NUEVA TAREA</div>
+        </div>
+        <div class="navegacion"><span>◁</span><span>○</span><span>▢</span></div>
+      </div></div>
+<!--/MOCK:inicio-->
+      <figcaption><b>Figura 2.</b> {{TIPO:inicio}} Lista de tareas.</figcaption>
+    </figure>
+    <div>
+      <p>Es la vista principal. Usa un <code>Grid</code> de tres filas: el encabezado arriba, la lista en el centro (ocupa todo
+      el espacio libre con <code>*</code>) y el botón «Nueva tarea» fijo abajo.</p>
+      <h4>Elementos de la interfaz</h4>
+      <ul>
+        <li>Saludo con el nombre del estudiante y la fecha actual en español.</li>
+        <li>Dos tarjetas de resumen (<code>Frame</code> dentro de un <code>Grid</code> de dos columnas) con el número de tareas
+            pendientes y completadas.</li>
+        <li><b>CollectionView</b> enlazada a una <code>ObservableCollection&lt;Tarea&gt;</code>. Cada elemento muestra una barra de
+            color según la prioridad (<code>BoxView</code>), el título, la materia, la fecha y un <b>CheckBox</b>.</li>
+        <li><b>ToolbarItem</b> «Perfil» en la barra superior.</li>
+      </ul>
+      <h4>Comportamiento</h4>
+      <p>Los datos se muestran con <i>data binding</i> (<code>{Binding Titulo}</code>, <code>{Binding ColorPrioridad}</code>, etc.).
+      Al marcar una casilla, la tarea cambia a «Completada» y el resumen se actualiza al instante. Al tocar una tarea se abre un
+      mensaje con su detalle. Si la lista está vacía, se muestra el texto de <code>EmptyView</code>.</p>
+    </div>
+  </div>
+{{CODE:inicio}}
+</section>
+
+<!-- ============ VISTA 3: NUEVA TAREA ============ -->
+<section class="salto">
+  <h3>4.3 Registro de nueva tarea (NuevaTareaPage)</h3>
+  <div class="vista-grid">
+    <figure>
+<!--MOCK:nueva-->
+      <div class="telefono"><div class="pantalla">
+        <div class="estado"><span>9:41</span><span>▾ ▴ ▮</span></div>
+        <div class="barra"><span class="atras">←</span><span>Nueva tarea</span></div>
+        <div class="contenido" style="padding:16px">
+          <div class="tarjeta">
+            <div class="lbl" style="margin-top:0">Título de la tarea</div>
+            <div class="entry">Exposición final</div>
+            <div class="lbl" style="margin-top:12px">Materia</div>
+            <div class="entry">Ingeniería de Software</div>
+            <div class="lbl" style="margin-top:12px">Fecha de entrega</div>
+            <div class="entry">14/12/2026</div>
+            <div class="lbl" style="margin-top:12px">Prioridad</div>
+            <div style="padding:10px 0 4px"><span class="radio"><i></i>Alta</span><span class="radio"><i class="on"></i>Media</span><span class="radio"><i></i>Baja</span></div>
+            <div class="lbl" style="margin-top:12px">Descripción</div>
+            <div class="entry ph" style="height:70px;align-items:flex-start;padding-top:10px">Detalles de la tarea (opcional)</div>
+          </div>
+          <div class="tarjeta" style="margin-top:12px;display:flex;align-items:center">
+            <div style="flex:1"><div style="font-weight:bold;font-size:15px">Recordatorio</div><div style="font-size:12px;color:var(--suave)">Avisarme un día antes de la entrega</div></div>
+            <div class="switch azul"></div>
+          </div>
+          <div class="boton" style="margin-top:20px">GUARDAR TAREA</div>
+          <div class="boton sec" style="margin-top:12px">CANCELAR</div>
+        </div>
+        <div class="navegacion"><span>◁</span><span>○</span><span>▢</span></div>
+      </div></div>
+<!--/MOCK:nueva-->
+      <figcaption><b>Figura 3.</b> {{TIPO:nueva}} Formulario de nueva tarea.</figcaption>
+    </figure>
+    <div>
+      <p>Es un formulario dentro de un <code>ScrollView</code> para registrar una tarea. Es la vista que reúne más tipos de
+      controles de entrada.</p>
+      <h4>Elementos de la interfaz</h4>
+      <ul>
+        <li><b>Entry</b> para el título (máximo 60 caracteres).</li>
+        <li><b>Picker</b> con la lista de materias del cuatrimestre.</li>
+        <li><b>DatePicker</b> con formato <code>dd/MM/yyyy</code>; no permite elegir fechas pasadas.</li>
+        <li>Tres <b>RadioButton</b> agrupados para la prioridad.</li>
+        <li><b>Editor</b> para la descripción, que crece al escribir (<code>AutoSize</code>).</li>
+        <li><b>Switch</b> de recordatorio en una tarjeta aparte.</li>
+        <li>Botones «Guardar tarea» y «Cancelar».</li>
+      </ul>
+      <h4>Comportamiento</h4>
+      <p>Al guardar, se valida que haya título y materia. La nueva tarea se inserta al inicio de la colección compartida y, como
+      es una <code>ObservableCollection</code>, la lista de la vista anterior se actualiza sola. Luego se muestra una confirmación y
+      se regresa con <code>PopAsync()</code>.</p>
+    </div>
+  </div>
+{{CODE:nueva}}
+</section>
+
+<!-- ============ VISTA 4: PERFIL ============ -->
+<section class="salto">
+  <h3>4.4 Perfil del estudiante (PerfilPage)</h3>
+  <div class="vista-grid">
+    <figure>
+<!--MOCK:perfil-->
+      <div class="telefono"><div class="pantalla">
+        <div class="estado"><span>9:41</span><span>▾ ▴ ▮</span></div>
+        <div class="barra"><span class="atras">←</span><span>Mi perfil</span></div>
+        <div class="contenido">
+          <div style="background:var(--navy);padding:28px 20px 32px;text-align:center">
+            <div class="circulo" style="background:var(--acento);color:var(--navy);font-size:32px">SG</div>
+            <div style="color:#fff;font-size:20px;font-weight:bold;margin-top:8px">Stward García</div>
+            <div style="color:#D6E2F0;font-size:13px;margin-top:4px">Ingeniería de Software · UNICARIBE</div>
+          </div>
+          <div style="padding:16px">
+            <div class="tarjeta">
+              <div class="fila-dato"><span>Matrícula</span><span>A00167645</span></div>
+              <div class="fila-dato"><span>Cuatrimestre</span><span>Septiembre – Diciembre 2026</span></div>
+              <div class="fila-dato" style="margin-bottom:0"><span>Materias</span><span>5</span></div>
+            </div>
+            <div class="tarjeta" style="margin-top:12px">
+              <div style="font-weight:bold;font-size:15px">Progreso del cuatrimestre</div>
+              <div style="height:4px;background:#D7EDE1;margin:12px 0 8px"><div style="width:25%;height:4px;background:var(--verde)"></div></div>
+              <div style="font-size:12px;color:var(--suave)">1 de 4 tareas completadas</div>
+            </div>
+            <div class="tarjeta" style="margin-top:12px">
+              <div style="font-weight:bold;font-size:15px">Preferencias</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:15px"><span>Notificaciones</span><div class="switch azul"></div></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:15px"><span>Tamaño de letra</span><div class="stepper"><span>−</span><span>+</span></div></div>
+              <div style="font-size:14px;color:var(--suave);margin-top:10px">Texto de ejemplo (14)</div>
+            </div>
+            <div class="boton sec" style="margin-top:16px;color:var(--rojo);border-color:var(--rojo)">CERRAR SESIÓN</div>
+          </div>
+        </div>
+        <div class="navegacion"><span>◁</span><span>○</span><span>▢</span></div>
+      </div></div>
+<!--/MOCK:perfil-->
+      <figcaption><b>Figura 4.</b> {{TIPO:perfil}} Perfil del estudiante.</figcaption>
+    </figure>
+    <div>
+      <p>Muestra la información del estudiante. Tiene un encabezado de color con el avatar (las iniciales se calculan a partir del
+      nombre) y, debajo, tres tarjetas.</p>
+      <h4>Elementos de la interfaz</h4>
+      <ul>
+        <li><b>Grid</b> de dos columnas y tres filas con matrícula, cuatrimestre y cantidad de materias.</li>
+        <li><b>ProgressBar</b> que indica qué parte de las tareas está completada.</li>
+        <li>Preferencias con un <b>Switch</b> de notificaciones y un <b>Stepper</b> que cambia el tamaño de un texto de
+            ejemplo entre 12 y 20.</li>
+        <li><b>Button</b> «Cerrar sesión» con borde rojo.</li>
+      </ul>
+      <h4>Comportamiento</h4>
+      <p>En <code>OnAppearing()</code> se calculan las iniciales, el número de materias y el progreso, así que los datos están al día
+      cada vez que se abre la vista. «Cerrar sesión» pide confirmación con <code>DisplayAlert</code> y, si el usuario acepta,
+      vuelve a <code>LoginPage</code>.</p>
+    </div>
+  </div>
+{{CODE:perfil}}
+</section>
+
+<!-- ============ MODELO Y CONCLUSIÓN ============ -->
+<section>
+  <h2>5. Modelo de datos</h2>
+  <p>La clase <code>Tarea</code> implementa <code>INotifyPropertyChanged</code>. Gracias a esto, cuando cambia la propiedad
+  <code>Completada</code>, la interfaz se entera y actualiza el texto del estado sin recargar la lista. También tiene propiedades
+  calculadas que la vista usa directamente, como el color según la prioridad.</p>
+{{CODE:modelo}}
+
+  <h2>6. Cómo ejecutar la aplicación</h2>
+  <ol>
+    <li>Abrir <code>AgendaEstudiantil.sln</code> en Visual Studio 2022.</li>
+    <li>Marcar <code>AgendaEstudiantil.Android</code> como proyecto de inicio.</li>
+    <li>Elegir un emulador de Android (API 33) o un teléfono conectado por USB con la depuración activada.</li>
+    <li>Pulsar ▶ para compilar, instalar y abrir la aplicación.</li>
+  </ol>
+  <p>Probé la aplicación en un teléfono <b>Honor con Android 16</b>; las figuras 1 a 4 son capturas de ese dispositivo.</p>
+
+  <h2>Conclusión</h2>
+  <p>Con este proyecto aprendí a construir interfaces en Xamarin.Forms usando XAML. Lo que más me ayudó fue separar el diseño del
+  comportamiento: el XAML describe cómo se ve cada pantalla y el archivo C# solo responde a los eventos. También comprobé que
+  definir los colores y estilos una sola vez en <code>App.xaml</code> ahorra mucho trabajo, porque cambiar el color principal se
+  hace en un solo lugar y se refleja en todas las vistas.</p>
+  <p>Otra parte importante fue el enlace de datos con <code>CollectionView</code> y <code>ObservableCollection</code>: al agregar una
+  tarea en un formulario, la lista de otra pantalla se actualiza sin código adicional. Aunque Xamarin ya no recibe soporte de
+  Microsoft desde mayo de 2024, todo lo que usé en esta actividad (XAML, layouts, estilos, navegación y <i>data binding</i>) funciona
+  casi igual en .NET MAUI, por lo que el aprendizaje se puede aplicar directamente en proyectos nuevos.</p>
+
+  <h2>Referencias</h2>
+  <p style="font-size:8.5pt;line-height:1.35;text-align:left">Microsoft. (s. f.). <i>Xamarin.Forms XAML</i>. https://learn.microsoft.com/xamarin/xamarin-forms/xaml/<br>
+  Microsoft. (s. f.). <i>Xamarin.Forms CollectionView</i>. https://learn.microsoft.com/xamarin/xamarin-forms/user-interface/collectionview/<br>
+  Microsoft. (s. f.). <i>Xamarin.Forms Navigation</i>. https://learn.microsoft.com/xamarin/xamarin-forms/app-fundamentals/navigation/<br>
+  Microsoft. (2024). <i>Xamarin Support Policy</i>. https://dotnet.microsoft.com/platform/support/policy/xamarin</p>
+</section>
+
+</body>
+</html>

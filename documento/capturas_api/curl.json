@@ -1,0 +1,70 @@
+[
+ {
+  "descripcion": "Consultar el estado del servicio",
+  "comando": "curl http://localhost:5080/api/estado",
+  "estado": "HTTP/1.1 200 OK",
+  "cabeceras": [
+   "Content-Type: application/json; charset=utf-8"
+  ],
+  "cuerpo": "{\n  \"servicio\": \"AgendaApi\",\n  \"version\": \"1.0\",\n  \"hora\": \"2026-12-07T21:19:09.9475607-04:00\",\n  \"tareas\": 4,\n  \"materias\": 5\n}"
+ },
+ {
+  "descripcion": "Crear una tarea (POST)",
+  "comando": "curl -X POST http://localhost:5080/api/tareas -H \"Content-Type: application/json\" -d @nueva.json",
+  "estado": "HTTP/1.1 201 Created",
+  "cabeceras": [
+   "Content-Type: application/json; charset=utf-8",
+   "Location: http://localhost:5080/api/tareas/6"
+  ],
+  "cuerpo": "{\n  \"id\": 6,\n  \"titulo\": \"Prueba desde curl\",\n  \"materia\": \"Programación IV\",\n  \"descripcion\": \"Creada para probar la API\",\n  \"fechaEntrega\": \"2026-12-20T00:00:00\",\n  \"prioridad\": \"Media\",\n  \"completada\": false\n}"
+ },
+ {
+  "descripcion": "Marcarla como completada (PUT)",
+  "comando": "curl -X PUT http://localhost:5080/api/tareas/6 -H \"Content-Type: application/json\" -d @editada.json",
+  "estado": "HTTP/1.1 204 No Content",
+  "cabeceras": [],
+  "cuerpo": ""
+ },
+ {
+  "descripcion": "Consultarla por Id (GET)",
+  "comando": "curl http://localhost:5080/api/tareas/6",
+  "estado": "HTTP/1.1 200 OK",
+  "cabeceras": [
+   "Content-Type: application/json; charset=utf-8"
+  ],
+  "cuerpo": "{\n  \"id\": 6,\n  \"titulo\": \"Prueba desde curl\",\n  \"materia\": \"Programación IV\",\n  \"descripcion\": \"Creada para probar la API\",\n  \"fechaEntrega\": \"2026-12-20T00:00:00\",\n  \"prioridad\": \"Media\",\n  \"completada\": true\n}"
+ },
+ {
+  "descripcion": "Eliminarla (DELETE)",
+  "comando": "curl -X DELETE http://localhost:5080/api/tareas/6",
+  "estado": "HTTP/1.1 204 No Content",
+  "cabeceras": [],
+  "cuerpo": ""
+ },
+ {
+  "descripcion": "Consultarla otra vez: ya no existe",
+  "comando": "curl http://localhost:5080/api/tareas/6",
+  "estado": "HTTP/1.1 404 Not Found",
+  "cabeceras": [
+   "Content-Type: application/problem+json; charset=utf-8"
+  ],
+  "cuerpo": "{\n  \"type\": \"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\n  \"title\": \"Not Found\",\n  \"status\": 404\n}"
+ },
+ {
+  "descripcion": "Enviar datos inválidos (validación)",
+  "comando": "curl -X POST http://localhost:5080/api/tareas -H \"Content-Type: application/json\" -d @invalida.json",
+  "estado": "HTTP/1.1 400 Bad Request",
+  "cabeceras": [
+   "Content-Type: application/problem+json; charset=utf-8"
+  ],
+  "cuerpo": "{\n  \"type\": \"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\n  \"title\": \"One or more validation errors occurred.\",\n  \"status\": 400,\n  \"errors\": {\n    \"Titulo\": [\n      \"The Titulo field is required.\"\n    ],\n    \"Prioridad\": [\n      \"La prioridad debe ser Alta, Media o Baja.\"\n    ]\n  }\n}"
+ },
+ {
+  "archivo": "nueva.json",
+  "contenido": "{\n  \"titulo\": \"Prueba desde curl\",\n  \"materia\": \"Programación IV\",\n  \"descripcion\": \"Creada para probar la API\",\n  \"fechaEntrega\": \"2026-12-20T00:00:00\",\n  \"prioridad\": \"Media\",\n  \"completada\": false\n}"
+ },
+ {
+  "archivo": "invalida.json",
+  "contenido": "{\n  \"titulo\": \"\",\n  \"materia\": \"Programación IV\",\n  \"prioridad\": \"Urgente\"\n}"
+ }
+]

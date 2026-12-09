@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AgendaEstudiantil.Views.InicioPage"
+             Title="Mis tareas">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Recursos" Order="Primary" Priority="0" Clicked="OnRecursosClicked" />
+        <ToolbarItem Text="Perfil" Order="Primary" Priority="1" Clicked="OnPerfilClicked" />
+    </ContentPage.ToolbarItems>
+
+    <!-- Grid de tres filas: encabezado, lista y botón inferior -->
+    <Grid RowDefinitions="Auto,*,Auto" Padding="16,16,16,12" RowSpacing="12">
+
+        <StackLayout Grid.Row="0" Spacing="12">
+            <StackLayout Spacing="0">
+                <Label x:Name="LabelSaludo" Style="{StaticResource Titulo}" FontSize="22" />
+                <Label x:Name="LabelFecha" Style="{StaticResource Subtitulo}" />
+                <!-- Indica de dónde vienen los datos: API REST o SQLite local -->
+                <Label x:Name="LabelOrigen" FontSize="12" FontAttributes="Bold" Margin="0,4,0,0" />
+            </StackLayout>
+
+            <!-- Resumen: dos tarjetas lado a lado -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Frame Grid.Column="0" Style="{StaticResource Tarjeta}"
+                       BackgroundColor="{StaticResource ColorPrimario}" Padding="14">
+                    <StackLayout Spacing="0">
+                        <Label x:Name="LabelPendientes" TextColor="White"
+                               FontSize="28" FontAttributes="Bold" />
+                        <Label Text="Pendientes" TextColor="#D6E2F0" FontSize="13" />
+                    </StackLayout>
+                </Frame>
+                <Frame Grid.Column="1" Style="{StaticResource Tarjeta}"
+                       BackgroundColor="{StaticResource ColorExito}" Padding="14">
+                    <StackLayout Spacing="0">
+                        <Label x:Name="LabelCompletadas" TextColor="White"
+                               FontSize="28" FontAttributes="Bold" />
+                        <Label Text="Completadas" TextColor="#D9F2E5" FontSize="13" />
+                    </StackLayout>
+                </Frame>
+            </Grid>
+
+            <StackLayout Spacing="0">
+                <Label Text="Próximas entregas" Style="{StaticResource Etiqueta}" FontSize="16" />
+                <Label Text="Desliza una tarea a la izquierda para eliminarla"
+                       Style="{StaticResource Subtitulo}" FontSize="12" />
+            </StackLayout>
+        </StackLayout>
+
+        <!-- Lista de tareas -->
+        <CollectionView x:Name="ListaTareas" Grid.Row="1"
+                        SelectionMode="Single"
+                        SelectionChanged="OnTareaSeleccionada">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.EmptyView>
+                <Label Text="No tienes tareas registradas."
+                       Style="{StaticResource Subtitulo}"
+                       HorizontalOptions="Center" Margin="0,40,0,0" />
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <!-- Al deslizar a la izquierda aparece la opción de eliminar el registro -->
+                    <SwipeView BackgroundColor="Transparent">
+                        <SwipeView.RightItems>
+                            <SwipeItems Mode="Reveal">
+                                <SwipeItem Text="Eliminar" BackgroundColor="#D64545"
+                                           Invoked="OnEliminarInvoked" />
+                            </SwipeItems>
+                        </SwipeView.RightItems>
+
+                        <Frame Style="{StaticResource Tarjeta}" Padding="0" HasShadow="False"
+                               BorderColor="#E1E7EF">
+                            <Grid ColumnDefinitions="6,*,Auto" ColumnSpacing="12">
+                                <!-- Barra de color según la prioridad -->
+                                <BoxView Grid.Column="0" Color="{Binding ColorPrioridad}" />
+
+                                <StackLayout Grid.Column="1" Padding="0,12" Spacing="2">
+                                    <Label Text="{Binding Titulo}" FontSize="15" FontAttributes="Bold"
+                                           TextColor="{StaticResource ColorTexto}" />
+                                    <Label Text="{Binding Materia}" FontSize="13"
+                                           TextColor="{StaticResource ColorSecundario}" />
+                                    <Label Text="{Binding FechaTexto}" FontSize="12"
+                                           TextColor="{StaticResource ColorTextoSuave}" />
+                                </StackLayout>
+
+                                <StackLayout Grid.Column="2" Padding="0,0,12,0"
+                                             VerticalOptions="Center" Spacing="0">
+                                    <CheckBox IsChecked="{Binding Completada}"
+                                              Color="{StaticResource ColorExito}"
+                                              HorizontalOptions="Center"
+                                              CheckedChanged="OnCompletadaCambiada" />
+                                    <Label Text="{Binding Estado}" FontSize="10"
+                                           TextColor="{StaticResource ColorTextoSuave}"
+                                           HorizontalOptions="Center" />
+                                </StackLayout>
+                            </Grid>
+                        </Frame>
+                    </SwipeView>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Button Grid.Row="2" Text="+  Nueva tarea" Style="{StaticResource BotonPrincipal}"
+                BackgroundColor="{StaticResource ColorAcento}" TextColor="{StaticResource ColorPrimario}"
+                Clicked="OnNuevaTareaClicked" />
+    </Grid>
+</ContentPage>

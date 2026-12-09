@@ -1,0 +1,32 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userprefs
+
+# Build
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+*.apk
+*.aab
+
+# NuGet
+packages/
+*.nupkg
+
+# Bases de datos generadas en ejecución
+*.db
+*.db-shm
+*.db-wal
+*.db3
+
+# Python
+__pycache__/
+*.pyc
+
+# Sistema
+Thumbs.db
+Desktop.ini
+.DS_Store

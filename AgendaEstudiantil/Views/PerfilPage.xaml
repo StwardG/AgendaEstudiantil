@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AgendaEstudiantil.Views.PerfilPage"
+             Title="Mi perfil">
+
+    <ScrollView>
+        <StackLayout Spacing="0">
+
+            <!-- Encabezado con fondo de color -->
+            <StackLayout BackgroundColor="{StaticResource ColorPrimario}"
+                         Padding="20,28,20,32" Spacing="8">
+                <Frame BackgroundColor="{StaticResource ColorAcento}"
+                       CornerRadius="45" HeightRequest="90" WidthRequest="90"
+                       Padding="0" HasShadow="False" HorizontalOptions="Center">
+                    <Label x:Name="LabelIniciales" TextColor="{StaticResource ColorPrimario}"
+                           FontSize="32" FontAttributes="Bold"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Frame>
+                <Label x:Name="LabelNombre" TextColor="White" FontSize="20"
+                       FontAttributes="Bold" HorizontalOptions="Center" />
+                <Label Text="Ingeniería de Software · UNICARIBE" TextColor="#D6E2F0"
+                       FontSize="13" HorizontalOptions="Center" />
+            </StackLayout>
+
+            <StackLayout Padding="16" Spacing="12">
+
+                <Frame Style="{StaticResource Tarjeta}">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto"
+                          ColumnSpacing="16" RowSpacing="12">
+                        <Label Grid.Row="0" Grid.Column="0" Text="Matrícula"
+                               TextColor="{StaticResource ColorTextoSuave}" />
+                        <Label Grid.Row="0" Grid.Column="1" Text="A00167645"
+                               FontAttributes="Bold" TextColor="{StaticResource ColorTexto}"
+                               HorizontalTextAlignment="End" />
+
+                        <Label Grid.Row="1" Grid.Column="0" Text="Cuatrimestre"
+                               TextColor="{StaticResource ColorTextoSuave}" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="Septiembre – Diciembre 2026"
+                               FontAttributes="Bold" TextColor="{StaticResource ColorTexto}"
+                               HorizontalTextAlignment="End" />
+
+                        <Label Grid.Row="2" Grid.Column="0" Text="Materias"
+                               TextColor="{StaticResource ColorTextoSuave}" />
+                        <Label x:Name="LabelMaterias" Grid.Row="2" Grid.Column="1"
+                               FontAttributes="Bold" TextColor="{StaticResource ColorTexto}"
+                               HorizontalTextAlignment="End" />
+                    </Grid>
+                </Frame>
+
+                <Frame Style="{StaticResource Tarjeta}">
+                    <StackLayout Spacing="8">
+                        <Label Text="Progreso del cuatrimestre" FontAttributes="Bold"
+                               TextColor="{StaticResource ColorTexto}" />
+                        <ProgressBar x:Name="BarraProgreso"
+                                     ProgressColor="{StaticResource ColorExito}" />
+                        <Label x:Name="LabelProgreso" Style="{StaticResource Subtitulo}" FontSize="12" />
+                    </StackLayout>
+                </Frame>
+
+                <!-- Origen de los datos: API REST propia o base de datos SQLite del teléfono -->
+                <Frame Style="{StaticResource Tarjeta}">
+                    <StackLayout Spacing="6">
+                        <Label Text="Origen de datos" FontAttributes="Bold"
+                               TextColor="{StaticResource ColorTexto}" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackLayout Spacing="0" VerticalOptions="Center">
+                                <Label Text="Usar API REST" TextColor="{StaticResource ColorTexto}" />
+                                <Label Text="Si se apaga, se usa SQLite local" Style="{StaticResource Subtitulo}"
+                                       FontSize="12" />
+                            </StackLayout>
+                            <Switch x:Name="SwitchApi" Grid.Column="1" VerticalOptions="Center"
+                                    OnColor="{StaticResource ColorSecundario}" Toggled="OnUsarApiToggled" />
+                        </Grid>
+                        <Label Text="Dirección de la API" Style="{StaticResource Etiqueta}" />
+                        <Entry x:Name="EntryUrlApi" Keyboard="Url" FontSize="14"
+                               Completed="OnUrlApiCompletada" />
+                    </StackLayout>
+                </Frame>
+
+                <Frame Style="{StaticResource Tarjeta}">
+                    <StackLayout Spacing="10">
+                        <Label Text="Preferencias" FontAttributes="Bold"
+                               TextColor="{StaticResource ColorTexto}" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Notificaciones" VerticalOptions="Center"
+                                   TextColor="{StaticResource ColorTexto}" />
+                            <Switch Grid.Column="1" IsToggled="True"
+                                    OnColor="{StaticResource ColorSecundario}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Tamaño de letra" VerticalOptions="Center"
+                                   TextColor="{StaticResource ColorTexto}" />
+                            <Stepper Grid.Column="1" Minimum="12" Maximum="20" Increment="1"
+                                     Value="14" ValueChanged="OnTamanoCambiado" />
+                        </Grid>
+                        <Label x:Name="LabelMuestra" Text="Texto de ejemplo (14)" FontSize="14"
+                               TextColor="{StaticResource ColorTextoSuave}" />
+                    </StackLayout>
+                </Frame>
+
+                <Button Text="Ver API REST" Style="{StaticResource BotonPrincipal}"
+                        Clicked="OnVerApiClicked" Margin="0,4,0,0" />
+
+                <Button Text="Ver base de datos local" Style="{StaticResource BotonSecundario}"
+                        Clicked="OnVerBaseDatosClicked" />
+
+                <Button Text="Cerrar sesión" Style="{StaticResource BotonSecundario}"
+                        TextColor="#D64545" BorderColor="#D64545"
+                        Clicked="OnCerrarSesionClicked" Margin="0,4,0,8" />
+            </StackLayout>
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

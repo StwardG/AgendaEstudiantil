@@ -1,0 +1,10 @@
+  Duration: 00:00:58.60, start: 0.000000, bitrate: 385 kb/s
+  Stream #0:0[0x1](und): Video: h264 (Constrained Baseline) (avc1 / 0x31637661), yuv420p(progressive), 1280x720, 318 kb/s, 30 fps, 30 tbr, 15360 tbn (default)
+  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 22050 Hz, mono, fltp, 62 kb/s (default)
+  Duration: 00:00:46.50, start: 0.050113, bitrate: 96 kb/s
+  Stream #0:0: Audio: mp3 (mp3float), 22050 Hz, mono, fltp, 96 kb/s, start 0.050113
+total 3316
+drwxr-xr-x 1 Stward Garcia 197121       0 Dec  7 21:47 .
+drwxr-xr-x 1 Stward Garcia 197121       0 Dec  7 22:01 ..
+-rw-r--r-- 1 Stward Garcia 197121  559273 Dec  7 21:47 consejos_estudio.mp3
+-rw-r--r-- 1 Stward Garcia 197121 2826751 Dec  7 21:47 tutorial_agenda.mp4

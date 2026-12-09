@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AgendaEstudiantil.Views.LoginPage"
+             Title="Iniciar sesión">
+
+    <ScrollView>
+        <StackLayout Padding="28,60,28,28" Spacing="14">
+
+            <!-- Logo: círculo con las iniciales de la app -->
+            <Frame BackgroundColor="{StaticResource ColorPrimario}"
+                   CornerRadius="45" HeightRequest="90" WidthRequest="90"
+                   Padding="0" HasShadow="False"
+                   HorizontalOptions="Center">
+                <Label Text="AE" TextColor="White" FontSize="34" FontAttributes="Bold"
+                       HorizontalOptions="Center" VerticalOptions="Center" />
+            </Frame>
+
+            <Label Text="Agenda Estudiantil" Style="{StaticResource Titulo}"
+                   HorizontalOptions="Center" Margin="0,10,0,0" />
+            <Label Text="Organiza tus tareas y entregas de la universidad"
+                   Style="{StaticResource Subtitulo}"
+                   HorizontalTextAlignment="Center" Margin="0,0,0,20" />
+
+            <Frame Style="{StaticResource Tarjeta}">
+                <StackLayout Spacing="6">
+                    <Label Text="Usuario" Style="{StaticResource Etiqueta}" Margin="0" />
+                    <Entry x:Name="EntryUsuario" Placeholder="Ej. stward.garcia"
+                           Keyboard="Email" ReturnType="Next" />
+
+                    <Label Text="Contraseña" Style="{StaticResource Etiqueta}" />
+                    <Entry x:Name="EntryClave" Placeholder="••••••••"
+                           IsPassword="True" ReturnType="Done" />
+
+                    <StackLayout Orientation="Horizontal" Margin="0,6,0,0">
+                        <Switch x:Name="SwitchRecordar" IsToggled="True"
+                                OnColor="{StaticResource ColorSecundario}"
+                                ThumbColor="{StaticResource ColorPrimario}" />
+                        <Label Text="Recordar mi usuario" VerticalOptions="Center"
+                               TextColor="{StaticResource ColorTexto}" />
+                    </StackLayout>
+                </StackLayout>
+            </Frame>
+
+            <Label x:Name="LabelError" TextColor="#D64545" FontSize="13"
+                   HorizontalTextAlignment="Center" IsVisible="False" />
+
+            <Button Text="Iniciar sesión" Style="{StaticResource BotonPrincipal}"
+                    Clicked="OnIniciarSesionClicked" Margin="0,6,0,0" />
+
+            <Label HorizontalOptions="Center" Margin="0,8,0,0">
+                <Label.FormattedText>
+                    <FormattedString>
+                        <Span Text="¿No tienes cuenta? " TextColor="{StaticResource ColorTextoSuave}" />
+                        <Span Text="Regístrate" TextColor="{StaticResource ColorSecundario}"
+                              FontAttributes="Bold">
+                            <Span.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnRegistrarseTapped" />
+                            </Span.GestureRecognizers>
+                        </Span>
+                    </FormattedString>
+                </Label.FormattedText>
+            </Label>
+
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

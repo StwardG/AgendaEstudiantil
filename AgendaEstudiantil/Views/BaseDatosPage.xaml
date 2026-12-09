@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AgendaEstudiantil.Views.BaseDatosPage"
+             Title="Base de datos">
+
+    <ContentPage.Resources>
+        <Style x:Key="Celda" TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextColor" Value="{StaticResource ColorTexto}" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <Style x:Key="Encabezado" TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="TextColor" Value="White" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <StackLayout Padding="16" Spacing="12">
+
+            <!-- Información del archivo de la base de datos -->
+            <Frame Style="{StaticResource Tarjeta}">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+                    <Label Grid.Row="0" Text="Motor" TextColor="{StaticResource ColorTextoSuave}" FontSize="13" />
+                    <Label Grid.Row="0" Grid.Column="1" Text="SQLite (sqlite-net-pcl)" FontSize="13"
+                           FontAttributes="Bold" TextColor="{StaticResource ColorTexto}" />
+                    <Label Grid.Row="1" Text="Archivo" TextColor="{StaticResource ColorTextoSuave}" FontSize="13" />
+                    <Label x:Name="LabelArchivo" Grid.Row="1" Grid.Column="1" FontSize="13"
+                           FontAttributes="Bold" TextColor="{StaticResource ColorTexto}" />
+                    <Label Grid.Row="2" Text="Ruta" TextColor="{StaticResource ColorTextoSuave}" FontSize="13" />
+                    <Label x:Name="LabelRuta" Grid.Row="2" Grid.Column="1" FontSize="11"
+                           TextColor="{StaticResource ColorTextoSuave}" />
+                </Grid>
+            </Frame>
+
+            <!-- Tabla Tarea -->
+            <StackLayout Spacing="2">
+                <Label x:Name="LabelTituloTareas" Style="{StaticResource Etiqueta}" FontSize="16" Margin="0" />
+                <Label Text="SELECT * FROM Tarea ORDER BY Id" FontFamily="monospace" FontSize="11"
+                       TextColor="{StaticResource ColorSecundario}" />
+            </StackLayout>
+
+            <Frame Style="{StaticResource Tarjeta}" Padding="0" IsClippedToBounds="True">
+                <StackLayout Spacing="0">
+                    <Grid ColumnDefinitions="28,*,80,46" ColumnSpacing="6" Padding="10,8"
+                          BackgroundColor="{StaticResource ColorPrimario}">
+                        <Label Grid.Column="0" Text="Id" Style="{StaticResource Encabezado}" />
+                        <Label Grid.Column="1" Text="Titulo / Materia" Style="{StaticResource Encabezado}" />
+                        <Label Grid.Column="2" Text="Fecha" Style="{StaticResource Encabezado}" />
+                        <Label Grid.Column="3" Text="Hecha" Style="{StaticResource Encabezado}" />
+                    </Grid>
+
+                    <!-- Una fila por cada registro de la tabla -->
+                    <StackLayout x:Name="FilasTareas" Spacing="0">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <StackLayout Spacing="0">
+                                    <Grid ColumnDefinitions="28,*,80,46" ColumnSpacing="6" Padding="10,8">
+                                        <Label Grid.Column="0" Text="{Binding Id}" Style="{StaticResource Celda}"
+                                               FontAttributes="Bold" />
+                                        <StackLayout Grid.Column="1" Spacing="0">
+                                            <Label Text="{Binding Titulo}" Style="{StaticResource Celda}" />
+                                            <Label Text="{Binding Materia}" FontSize="11"
+                                                   TextColor="{StaticResource ColorSecundario}" />
+                                        </StackLayout>
+                                        <Label Grid.Column="2" Text="{Binding FechaEntrega, StringFormat='{0:dd/MM/yyyy}'}"
+                                               Style="{StaticResource Celda}" />
+                                        <Label Grid.Column="3" Text="{Binding CompletadaValor}" Style="{StaticResource Celda}"
+                                               HorizontalTextAlignment="Center" />
+                                    </Grid>
+                                    <BoxView HeightRequest="1" Color="#E1E7EF" />
+                                </StackLayout>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </StackLayout>
+                </StackLayout>
+            </Frame>
+
+            <!-- Tabla Materia -->
+            <StackLayout Spacing="2" Margin="0,8,0,0">
+                <Label x:Name="LabelTituloMaterias" Style="{StaticResource Etiqueta}" FontSize="16" Margin="0" />
+                <Label Text="SELECT * FROM Materia ORDER BY Nombre" FontFamily="monospace" FontSize="11"
+                       TextColor="{StaticResource ColorSecundario}" />
+            </StackLayout>
+
+            <Frame Style="{StaticResource Tarjeta}" Padding="0" IsClippedToBounds="True">
+                <StackLayout Spacing="0">
+                    <Grid ColumnDefinitions="28,*,*" ColumnSpacing="6" Padding="10,8"
+                          BackgroundColor="{StaticResource ColorPrimario}">
+                        <Label Grid.Column="0" Text="Id" Style="{StaticResource Encabezado}" />
+                        <Label Grid.Column="1" Text="Nombre" Style="{StaticResource Encabezado}" />
+                        <Label Grid.Column="2" Text="Profesor" Style="{StaticResource Encabezado}" />
+                    </Grid>
+
+                    <StackLayout x:Name="FilasMaterias" Spacing="0">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <StackLayout Spacing="0">
+                                    <Grid ColumnDefinitions="28,*,*" ColumnSpacing="6" Padding="10,8">
+                                        <Label Grid.Column="0" Text="{Binding Id}" Style="{StaticResource Celda}"
+                                               FontAttributes="Bold" />
+                                        <Label Grid.Column="1" Text="{Binding Nombre}" Style="{StaticResource Celda}" />
+                                        <Label Grid.Column="2" Text="{Binding Profesor}" Style="{StaticResource Celda}" />
+                                    </Grid>
+                                    <BoxView HeightRequest="1" Color="#E1E7EF" />
+                                </StackLayout>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </StackLayout>
+                </StackLayout>
+            </Frame>
+
+        </StackLayout>
+    </ScrollView>
+</ContentPage>
