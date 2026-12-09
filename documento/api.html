@@ -60,6 +60,8 @@
   .paso { break-inside: avoid; }
   .paso-titulo { font-weight: bold; color: var(--navy); font-size: 9pt; margin-top: 4px; }
   .paso pre { font-size: 7.2pt; margin-top: 2px; break-inside: avoid; }
+  a { color: var(--azul); }
+  .portada .repo { margin-top: 30px; font-size: 10.5pt; line-height: 1.6; }
   .nota { font-size: 9pt; background: #FFF7E6; border-left: 4px solid var(--acento); padding: 6px 10px; margin: 8px 0; }
 </style>
 </head>
@@ -76,6 +78,10 @@
     <b>Asignatura:</b> Programación IV<br>
     <b>Universidad del Caribe (UNICARIBE)</b> – Ingeniería de Software<br>
     Diciembre de 2026
+  </div>
+  <div class="repo">
+    <b>Código fuente:</b><br>
+    <a href="https://github.com/StwardG/AgendaEstudiantil">https://github.com/StwardG/AgendaEstudiantil</a>
   </div>
 </section>
 
@@ -235,7 +241,11 @@
   </ul>
 
   <h2>7. Cómo ejecutar el proyecto</h2>
+  <p>El código completo de la app, la API y este documento está en
+  <a href="https://github.com/StwardG/AgendaEstudiantil">https://github.com/StwardG/AgendaEstudiantil</a>.</p>
   <ol>
+    <li>Descargar el código: <code>git clone https://github.com/StwardG/AgendaEstudiantil.git</code> y abrir
+        <code>AgendaEstudiantil.sln</code>.</li>
     <li>Iniciar la API: en la carpeta <code>AgendaApi</code>, ejecutar <code>dotnet run</code> (o iniciar el proyecto
         <i>AgendaApi</i> desde Visual Studio). La documentación queda en <code>http://localhost:5080/swagger</code>.</li>
     <li>Conectar el teléfono con la depuración USB activada y ejecutar <code>adb reverse tcp:5080 tcp:5080</code>.</li>
